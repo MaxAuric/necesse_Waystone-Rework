@@ -41,6 +41,7 @@
 - **Reglas:**
   - **Máximo 1 Homestone por asentamiento.**
   - **Hereda automáticamente el nombre del asentamiento** donde se coloca (si renombras tu asentamiento, la Homestone refleja el nuevo nombre sin edición manual).
+  - **Permisos en multijugador:** Por defecto, solo puedes ver y viajar a las Homestones de tus propios asentamientos o de jugadores de tu **mismo equipo (`PlayerTeam`)**.
 - **Obtención:**
   - Se mantienen intactos el regalo del Anciano al derrotar al jefe y la compra al Mago.
   - **Nueva receta de crafteo (Yunque):** `50 Piedras + 10 Barras de Hierro + 5 Barras de Oro`.
@@ -57,10 +58,10 @@ Ambas variantes comparten exactamente la **misma red lógica** (emparejamiento 1
 
 | Aspecto | Variante A: **Portal (estilo Valheim)** | Variante B: **Globalstone (estilo Necesse)** |
 |---|---|---|
-| **Estética** | Anillo rúnico de piedra con raíces y 7 amatistas (`Boceto_portal.jpg`), spritesheet animado de 4–5 frames. | Monolito/piedra rúnica acorde a la estética nativa de Necesse (`Homestone`/`Waystone`). |
-| **Tamaño y colisión** | **4 bloques de ancho (`4x1`):** los 2 bloques laterales tienen colisión sólida; los **2 bloques centrales son transitables**. | Objeto estándar compacto (`1x1` o `2x1`, con colisión normal como una Waystone). |
-| **Receta de crafteo** | `100 Piedras + 7 Amatistas` (exige llegar al primer desierto). | `100 Piedras + 10 Cobre + 10 Hierro + 10 Oro + 10 Demoníaco* + 30 Cuarzo` *(confirmar si el 4.º lingote es Demoníaco)*. |
-| **Señal de estado** | **Solo visual por proximidad:** si está conectado (1 a 1) y te acercas a **≤ 4 bloques**, se enciende la estela/vórtice de color; al alejarte se apaga. Si no tiene pareja o hay 3+, nunca se enciende. | No usa proximidad. El estado se ve directamente en su interfaz: el botón **Teletransportar** aparece **habilitado** (si está conectado) o **deshabilitado** (si no hay pareja o hay 3+). |
+| **Estética** | Anillo rúnico de piedra con raíces y 7 amatistas (`Boceto_portal.jpg`), versión pixel art simplificada estilo Necesse en **4 frames**. | Pilar/monolito de mármol/cuarzo con anillos metálicos y runas doradas centrales (`Boceto_globalstone.jpg`), versión pixel art estilo Necesse en **4 frames**. |
+| **Tamaño y colisión** | **4 bloques de ancho (`4x1`):** los 2 bloques laterales tienen colisión sólida; los **2 bloques centrales son transitables**. | **2 bloques de ancho (`2x1`)** con colisión sólida en su base, y visualmente alto (**~4 bloques de alto**, `64x128` px por frame). |
+| **Receta de crafteo** | `100 Piedras + 7 Amatistas` (exige llegar al primer desierto). | `100 Piedras + 10 Cobre + 10 Hierro + 10 Oro + 10 Demoníaco + 30 Cuarzo`. |
+| **Reactividad visual (≤ 4 bloques)** | **4 frames reactivos:** si está conectado (1 a 1) y te acercas a **≤ 4 bloques**, se encienden las amatistas y la estela/vórtice; al alejarte se apaga. Si no está conectado, permanece apagado. | **4 frames reactivos:** si está conectada (1 a 1) y te acercas a **≤ 4 bloques**, se encienden/animan las runas doradas del pilar; al alejarte se apagan. Además, en su UI el botón **Teletransportar** aparece habilitado o deshabilitado según la conexión. |
 | **Tooltip al pasar cursor** | Muestra únicamente el **nombre del portal** (visible a distancia). | Muestra únicamente el **nombre de la Globalstone** (visible a distancia). |
 | **Cómo viajar** | **Caminando hacia los 2 bloques centrales** cuando la estela está encendida. | Haciendo **Click derecho** → botón **Teletransportar** debajo del campo de nombre. |
 | **Interfaz (Click derecho)** | Cuadro mínimo y limpio únicamente para escribir/cambiar el nombre. | Cuadro simple para escribir/cambiar el nombre + botón **Teletransportar** debajo. |
@@ -105,7 +106,9 @@ Como Necesse no incluye un menú nativo en pantalla para configurar mods de terc
 - **Homestone o Waystone destruida:** Si una Homestone se mina o se destruye su asentamiento, debe eliminarse inmediatamente del registro global `WorldData` (y auto-limpiarse si algún jugador intenta viajar a una Homestone que ya no existe).
 - **Límite de 1 Homestone por asentamiento:** Al intentar colocar una segunda Homestone dentro del mismo asentamiento, bloquear la colocación con un aviso localizado claro (y no consumir el ítem).
 - **Viaje a chunks/niveles descargados:** Cargar y validar el nivel destino con `ServerClient.changeLevel(...)` antes de mover al jugador, buscando un tile seguro adyacente para evitar quedar atrapado en paredes.
-- **Multijugador en Homestones:** Verificar si en la mitad inferior de la Homestone se muestran todas las Homestones del equipo/jugador (o todas las del mundo según permisos del asentamiento).
+- **Multijugador en Homestones:** Filtrar siempre la mitad inferior para mostrar solo las Homestones del mismo jugador o miembros del **mismo equipo (`PlayerTeam`)**, y validar ese mismo permiso en el servidor al ejecutar el teletransporte.
+- **Límite vanilla de ranuras de Waystone antes de matar jefes:** En Necesse vanilla, las ranuras de Waystone dependen de misiones completadas (si un jugador craftea una Homestone + Waystone antes del 1.er jefe, podría tener `0` ranuras disponibles). *Pendiente confirmar:* asegurar un mínimo base de ranuras (ej. mínimo `2` o `3` ranuras) al craftearlas temprano.
+- **Recuperación al minar (`onDestroyed` / loot):** Asegurar que **Portal Global** y **Globalstone** siempre devuelvan su ítem al picarse (evitando perder 7 amatistas o 30 cuarzo por moverlos). *Pendiente confirmar:* si `Waystone` mantiene su destrucción vanilla al minarla o también se vuelve recuperable.
 
 ### 3.2. Errores del Portal estilo Valheim (`4x1`, proximidad y caminar)
 - **Multi-tile `4x1` (colisión parcial):** Los 2 bloques exteriores deben bloquear el paso y los 2 centrales deben permitir caminar a través sin trabar al jugador ni a mobs. Además, picar cualquiera de los 4 tiles debe destruir el portal completo y soltar **un solo ítem** (nunca duplicar 4 portales).
