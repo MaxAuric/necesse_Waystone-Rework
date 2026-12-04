@@ -3,7 +3,7 @@
 - **Nombre del mod:** Waystone Rework
 - **Autor:** MaxAuric
 - **Versión objetivo del juego:** Necesse `1.4.0`
-- **Estado:** Fase de diseño detallada (previo a programación)
+- **Estado:** Diseño cerrado (listo para implementación)
 
 ---
 
@@ -28,7 +28,9 @@
 - **Propósito:** Movilidad rápida entre zonas de una misma base/asentamiento.
 - **Obtención:**
   - Se mantienen intactas la compra al Mago y recompensas nativas del juego.
-  - **Nueva receta de crafteo (Yunque):** `25 Piedras + 5 Barras de Hierro + 2 Barras de Oro`.
+  - **Nueva receta de crafteo (Estación de trabajo demoníaca):** `25 Piedras + 5 Barras de Hierro + 2 Barras de Oro`.
+  - **Recuperable al minar:** Devuelve su ítem al picarla (en lugar de destruirse como en vanilla).
+- **Ranuras mínimas en Homestone:** Mínimo **2 ranuras** disponibles desde el inicio; a partir del jefe del desierto (progresión nativa tras el pantano) continúa aumentando de forma nativa hasta el máximo de 10.
 - **Interfaz (Click derecho):**
   - Abre un mini-menú vertical compacto:
     1. **Primera opción (siempre arriba):** la **Homestone** del asentamiento (con el nombre del asentamiento).
@@ -44,7 +46,8 @@
   - **Permisos en multijugador:** Por defecto, solo puedes ver y viajar a las Homestones de tus propios asentamientos o de jugadores de tu **mismo equipo (`PlayerTeam`)**.
 - **Obtención:**
   - Se mantienen intactos el regalo del Anciano al derrotar al jefe y la compra al Mago.
-  - **Nueva receta de crafteo (Yunque):** `50 Piedras + 10 Barras de Hierro + 5 Barras de Oro`.
+  - **Nueva receta de crafteo (Estación de trabajo demoníaca):** `50 Piedras + 10 Barras de Hierro + 5 Barras de Oro`.
+  - **Recuperable al minar:** Devuelve su ítem al picarla.
 - **Interfaz (Click derecho):**
   - Ventana dividida **verticalmente en dos mitades** (para que los textos nunca se recorten):
     - **Mitad superior:** formato nativo de las **Waystones locales** de ese asentamiento.
@@ -92,7 +95,7 @@ Como Necesse no incluye un menú nativo en pantalla para configurar mods de terc
 
 ### 2.5. Libro de notas (estilo Minecraft)
 - **Propósito:** Permitir a los jugadores anotar nombres de portales, ubicaciones o notas dentro del propio juego sin usar bloc de notas externo.
-- **Obtención:** Crafteado simplemente a partir de **1 Libro (`book`)** base de Necesse.
+- **Obtención:** Crafteado simplemente a partir de **1 Libro (`book`)** base en la **Mesa de trabajo básica (`WORKSTATION`)**.
 - **Sprite:** Editado a partir del sprite nativo de `book` (recoloreado o versión libro abierto).
 - **Uso e interacción:** Reutiliza el sistema nativo de uso de objetos de Necesse (igual que invocadores/consumibles con **Click izquierdo**), abriendo directamente la interfaz de edición del libro sin interferir jamás con el Click derecho en el mundo (puertas, cofres, tumbas o portales).
 - **Contenido:** Título editable + múltiples páginas guardadas dentro del `GNDData` del `InventoryItem`, por lo que se conserva al moverlo a cofres o dárselo a otro jugador.
@@ -107,8 +110,8 @@ Como Necesse no incluye un menú nativo en pantalla para configurar mods de terc
 - **Límite de 1 Homestone por asentamiento:** Al intentar colocar una segunda Homestone dentro del mismo asentamiento, bloquear la colocación con un aviso localizado claro (y no consumir el ítem).
 - **Viaje a chunks/niveles descargados:** Cargar y validar el nivel destino con `ServerClient.changeLevel(...)` antes de mover al jugador, buscando un tile seguro adyacente para evitar quedar atrapado en paredes.
 - **Multijugador en Homestones:** Filtrar siempre la mitad inferior para mostrar solo las Homestones del mismo jugador o miembros del **mismo equipo (`PlayerTeam`)**, y validar ese mismo permiso en el servidor al ejecutar el teletransporte.
-- **Límite vanilla de ranuras de Waystone antes de matar jefes:** En Necesse vanilla, las ranuras de Waystone dependen de misiones completadas (si un jugador craftea una Homestone + Waystone antes del 1.er jefe, podría tener `0` ranuras disponibles). *Pendiente confirmar:* asegurar un mínimo base de ranuras (ej. mínimo `2` o `3` ranuras) al craftearlas temprano.
-- **Recuperación al minar (`onDestroyed` / loot):** Asegurar que **Portal Global** y **Globalstone** siempre devuelvan su ítem al picarse (evitando perder 7 amatistas o 30 cuarzo por moverlos). *Pendiente confirmar:* si `Waystone` mantiene su destrucción vanilla al minarla o también se vuelve recuperable.
+- **Límite vanilla de ranuras de Waystone antes de matar jefes:** Asegurar un mínimo de **2 ranuras** desde el inicio (`Math.max(2, vanillaSlots)`) y dejar que a partir del jefe del desierto siga escalando de forma nativa hasta el máximo de 10.
+- **Recuperación al minar (`onDestroyed` / loot):** Todas las piedras/portales (**Waystone**, **Homestone**, **Globalstone** y **Portal Valheim**) devuelven su ítem al picarse con pico.
 
 ### 3.2. Errores del Portal estilo Valheim (`4x1`, proximidad y caminar)
 - **Multi-tile `4x1` (colisión parcial):** Los 2 bloques exteriores deben bloquear el paso y los 2 centrales deben permitir caminar a través sin trabar al jugador ni a mobs. Además, picar cualquiera de los 4 tiles debe destruir el portal completo y soltar **un solo ítem** (nunca duplicar 4 portales).
