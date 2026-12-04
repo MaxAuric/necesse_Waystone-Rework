@@ -18,12 +18,12 @@ import java.awt.Rectangle;
 
 /**
  * Compact vertical mini-menu for local Waystones:
- * - Top option: the settlement's Homestone (with live settlement name)
+ * - Top option: the settlement's Homestone (clean settlement name + hover tooltip)
  * - Below: scrollable list of other Waystones in the same settlement (Waystone <-> Waystone)
  */
 public class WaystoneMenuContainerForm extends ContainerForm<WaystoneMenuContainer> {
 
-    private static final int FORM_WIDTH = 340;
+    private static final int FORM_WIDTH = 360;
     private static final int FORM_HEIGHT = 330;
 
     public WaystoneMenuContainerForm(Client client, WaystoneMenuContainer container) {
@@ -39,13 +39,14 @@ public class WaystoneMenuContainerForm extends ContainerForm<WaystoneMenuContain
                 FORM_WIDTH - 24
         ));
 
-        // 1. FIRST OPTION (always top): Homestone of the settlement
-        String hsLabel = Localization.translate("ui", "waystonehomestonebtn", "name",
-                (container.settlementName != null && !container.settlementName.isEmpty())
-                        ? container.settlementName
-                        : Localization.translate("object", "homestone"));
+        // 1. FIRST OPTION (always top): Homestone of the settlement (clean name only, tooltip explains action)
+        String fullSettlementName = (container.settlementName != null && !container.settlementName.isEmpty())
+                ? container.settlementName
+                : Localization.translate("object", "homestone");
+        String displaySettlementName = truncate(fullSettlementName, 28);
+
         FormTextButton homestoneBtn = this.addComponent(new FormTextButton(
-                hsLabel,
+                displaySettlementName,
                 14,
                 40,
                 FORM_WIDTH - 28,
@@ -53,7 +54,9 @@ public class WaystoneMenuContainerForm extends ContainerForm<WaystoneMenuContain
                 ButtonColor.GREEN
         ));
         homestoneBtn.setActive(container.hasHomestone);
-        if (!container.hasHomestone) {
+        if (container.hasHomestone) {
+            homestoneBtn.setTooltip(Localization.translate("ui", "waystonehomestonetip", "name", fullSettlementName));
+        } else {
             homestoneBtn.setTooltip(Localization.translate("ui", "waystonenohomestone"));
         }
         homestoneBtn.onClicked(e -> container.teleportToHomestone.runAndSend());
@@ -88,14 +91,19 @@ public class WaystoneMenuContainerForm extends ContainerForm<WaystoneMenuContain
             int y = 6;
             for (WaystoneMenuContainer.WaystoneEntry entry : container.otherWaystones) {
                 final int idx = entry.index;
+                String fullWsName = entry.name;
+                String displayWsName = truncate(fullWsName, 28);
                 FormTextButton wsBtn = listBox.addComponent(new FormTextButton(
-                        entry.name,
+                        displayWsName,
                         4,
                         y,
                         innerW - 8,
                         FormInputSize.SIZE_24,
                         ButtonColor.BASE
                 ));
+                if (!displayWsName.equals(fullWsName)) {
+                    wsBtn.setTooltip(fullWsName);
+                }
                 wsBtn.onClicked(e -> container.teleportToWaystone.runAndSend(idx));
                 y += 30;
             }
@@ -103,6 +111,16 @@ public class WaystoneMenuContainerForm extends ContainerForm<WaystoneMenuContain
         }
 
         this.onWindowResized(WindowManager.getWindow());
+    }
+
+    public static String truncate(String text, int maxChars) {
+        if (text == null) {
+            return "";
+        }
+        if (text.length() <= maxChars) {
+            return text;
+        }
+        return text.substring(0, Math.max(1, maxChars - 3)).trim() + "...";
     }
 
     @Override

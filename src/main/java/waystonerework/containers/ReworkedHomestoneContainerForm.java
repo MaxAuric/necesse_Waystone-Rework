@@ -41,7 +41,7 @@ public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomest
 
         // Main title (current settlement name or fallback)
         String titleText = (container.currentSettlementName != null && !container.currentSettlementName.isEmpty())
-                ? container.currentSettlementName
+                ? WaystoneMenuContainerForm.truncate(container.currentSettlementName, 34)
                 : Localization.translate("object", "homestone");
         this.addComponent(new FormLabel(titleText, new FontOptions(20), FormLabel.ALIGN_MID, FORM_WIDTH / 2, 10, FORM_WIDTH - 24));
 
@@ -137,9 +137,13 @@ public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomest
                 int actionBtnW = 26;
                 int mainBtnW = boxInnerW - (actionBtnW * 3 + 16);
 
+                String displayWsName = WaystoneMenuContainerForm.truncate(wsName, 26);
                 FormTextButton tpBtn = this.waystonesBox.addComponent(
-                        new FormTextButton(wsName, 4, y, mainBtnW, FormInputSize.SIZE_24, ButtonColor.BASE)
+                        new FormTextButton(displayWsName, 4, y, mainBtnW, FormInputSize.SIZE_24, ButtonColor.BASE)
                 );
+                if (!displayWsName.equals(wsName)) {
+                    tpBtn.setTooltip(wsName);
+                }
                 tpBtn.onClicked(e -> this.container.useWaystone.runAndSend(index));
 
                 // Move up
@@ -191,9 +195,13 @@ public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomest
         int y = 6;
         for (WaystoneNetworkWorldData.HomestoneDestination dest : this.container.otherHomestones) {
             final int targetID = dest.settlementUniqueID;
+            String displayName = WaystoneMenuContainerForm.truncate(dest.settlementName, 34);
             FormTextButton btn = this.homestonesBox.addComponent(
-                    new FormTextButton(dest.settlementName, 4, y, boxInnerW - 8, FormInputSize.SIZE_32, ButtonColor.BASE)
+                    new FormTextButton(displayName, 4, y, boxInnerW - 8, FormInputSize.SIZE_32, ButtonColor.BASE)
             );
+            if (!displayName.equals(dest.settlementName)) {
+                btn.setTooltip(dest.settlementName);
+            }
             btn.onClicked(e -> this.container.teleportToHomestone.runAndSend(targetID));
             y += 38;
         }

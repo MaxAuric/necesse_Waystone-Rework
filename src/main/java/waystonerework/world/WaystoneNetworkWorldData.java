@@ -34,7 +34,7 @@ import java.util.Map;
  */
 public class WaystoneNetworkWorldData extends WorldData {
 
-    public static final String DATA_ID = "waystonerework_network";
+    public static final String DATA_ID = "waystonereworknetwork";
 
     private final Map<Integer, HomestoneRecord> homestones = new HashMap<>();
 

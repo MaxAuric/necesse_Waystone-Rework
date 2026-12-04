@@ -28,6 +28,7 @@ homestoneinvalid=Esa Piedra de hogar ya no existe.
 homestonenosettlement=Esta Piedra de hogar no está dentro de un asentamiento.
 waystonemenutitle=Viaje por Piedra guía
 waystonehomestonebtn=[Piedra de hogar] <name>
+waystonehomestonetip=Teletransportar a la Piedra de hogar: <name>
 waystonenohomestone=Este asentamiento no tiene una Piedra de hogar colocada.
 waystoneotherlocal=Otras Piedras guía locales
 nootherwaystones=No hay otras Piedras guía en este asentamiento.

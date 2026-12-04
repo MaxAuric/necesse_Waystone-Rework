@@ -18,6 +18,7 @@ import necesse.inventory.container.customAction.IntCustomAction;
 import necesse.level.gameObject.HomestoneObject;
 import necesse.level.gameObject.WaystoneObject;
 import necesse.level.maps.Level;
+import necesse.level.maps.LevelObject;
 import necesse.level.maps.levelData.settlementData.CachedSettlementData;
 import necesse.level.maps.levelData.settlementData.ServerSettlementData;
 import necesse.level.maps.levelData.settlementData.Waystone;
@@ -43,6 +44,7 @@ public class WaystoneMenuContainer extends Container {
     }
 
     public final WaystoneObjectEntity objectEntity;
+    public final LevelObject levelObject;
     public final int settlementUniqueID;
     public final String settlementName;
     public final boolean hasHomestone;
@@ -54,6 +56,9 @@ public class WaystoneMenuContainer extends Container {
     public WaystoneMenuContainer(NetworkClient client, int uniqueSeed, ObjectEntity objectEntity, Packet content) {
         super(client, uniqueSeed);
         this.objectEntity = (objectEntity instanceof WaystoneObjectEntity) ? (WaystoneObjectEntity) objectEntity : null;
+        this.levelObject = (this.objectEntity != null && this.objectEntity.getLevel() != null)
+                ? this.objectEntity.getLevel().getLevelObject(this.objectEntity.tileX, this.objectEntity.tileY)
+                : null;
 
         PacketReader reader = new PacketReader(content);
         this.settlementUniqueID = reader.getNextInt();
@@ -184,12 +189,10 @@ public class WaystoneMenuContainer extends Container {
         if (!super.isValid(client)) {
             return false;
         }
-        if (this.objectEntity == null || this.objectEntity.removed()) {
+        if (this.levelObject == null || this.levelObject.hasChanged()) {
             return false;
         }
-        return !this.objectEntity.getLevel().isOutside(this.objectEntity.tileX, this.objectEntity.tileY)
-                && client.playerMob != null
-                && client.playerMob.getDistance(this.objectEntity.tileX * 32 + 16, this.objectEntity.tileY * 32 + 16) <= 160;
+        return client.playerMob != null && this.levelObject.isInInteractRange(client.playerMob);
     }
 
     public static Packet getContainerContent(

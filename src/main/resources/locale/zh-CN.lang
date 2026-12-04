@@ -28,6 +28,7 @@ homestoneinvalid=该家园石已不存在。
 homestonenosettlement=该家园石不在定居点内。
 waystonemenutitle=路标石传送
 waystonehomestonebtn=[家园石] <name>
+waystonehomestonetip=传送至家园石：<name>
 waystonenohomestone=该定居点尚未放置家园石。
 waystoneotherlocal=其他本地路标石
 nootherwaystones=该定居点没有其他路标石。

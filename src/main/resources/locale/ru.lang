@@ -28,6 +28,7 @@ homestoneinvalid=Этот Камень дома больше не существ
 homestonenosettlement=Этот Камень дома не находится в поселении.
 waystonemenutitle=Перемещение по путевому камню
 waystonehomestonebtn=[Камень дома] <name>
+waystonehomestonetip=Телепортация к Камню дома: <name>
 waystonenohomestone=В этом поселении не установлен Камень дома.
 waystoneotherlocal=Другие местные путевые камни
 nootherwaystones=В этом поселении нет других путевых камней.

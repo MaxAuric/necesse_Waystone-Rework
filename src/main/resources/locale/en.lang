@@ -28,6 +28,7 @@ homestoneinvalid=That Homestone no longer exists.
 homestonenosettlement=This Homestone is not inside a settlement.
 waystonemenutitle=Waystone Travel
 waystonehomestonebtn=[Homestone] <name>
+waystonehomestonetip=Teleport to Homestone: <name>
 waystonenohomestone=This settlement has no Homestone placed.
 waystoneotherlocal=Other Local Waystones
 nootherwaystones=No other Waystones in this settlement.
