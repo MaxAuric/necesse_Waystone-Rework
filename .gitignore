@@ -21,5 +21,6 @@ mods/
 .DS_Store
 Thumbs.db
 
-# Local design sketches
+# Local design sketches & archived sprite drafts
 Boceto_*.jpg
+bocetos/

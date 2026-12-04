@@ -9,7 +9,8 @@ import necesse.level.maps.Level;
 import net.bytebuddy.asm.Advice;
 
 /**
- * Ensures crafted Waystones bind to the current settlement on the server right before placement.
+ * Dynamically binds crafted Waystones (settlementUniqueID == 0) to the settlement
+ * at the placement tile on the server, then restores 0 on the remaining item stack.
  */
 @ModMethodPatch(
         target = WaystoneObjectItem.class,
@@ -19,12 +20,22 @@ import net.bytebuddy.asm.Advice;
 public class WaystoneCraftedPlacePatch {
 
     @Advice.OnMethodEnter
-    static void onEnter(
+    static boolean onEnter(
             @Advice.Argument(1) Level level,
             @Advice.Argument(3) int tileX,
             @Advice.Argument(4) int tileY,
             @Advice.Argument(7) InventoryItem item
     ) {
-        WaystoneCraftedCanPlacePatch.bindSettlementIfMissing(level, tileX, tileY, item);
+        return WaystoneCraftedCanPlacePatch.temporarilyBindSettlement(level, tileX, tileY, item);
+    }
+
+    @Advice.OnMethodExit
+    static void onExit(
+            @Advice.Enter boolean wasUnbound,
+            @Advice.Argument(7) InventoryItem item
+    ) {
+        if (wasUnbound) {
+            WaystoneCraftedCanPlacePatch.restoreUnbound(item);
+        }
     }
 }
