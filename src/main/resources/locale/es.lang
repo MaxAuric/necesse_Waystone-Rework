@@ -18,3 +18,20 @@ nopermission=No tienes permiso para usar este portal.
 incursionblocked=Los portales globales no funcionan dentro de Incursiones.
 settlementlimit=No se pueden conectar dos portales globales dentro del mismo asentamiento.
 onehomestone=Este asentamiento ya tiene una Piedra de hogar.
+
+[ui]
+homestonewaystonesheader=Piedras guía locales (<count> / <max>)
+homestonenowaystones=Aún no hay Piedras guía en este asentamiento.
+homestoneotherbases=Otros asentamientos
+nootherhomestones=Ningún otro asentamiento accesible tiene Piedra de hogar aún.
+homestoneinvalid=Esa Piedra de hogar ya no existe.
+homestonenosettlement=Esta Piedra de hogar no está dentro de un asentamiento.
+waystonemenutitle=Viaje por Piedra guía
+waystonehomestonebtn=[Piedra de hogar] <name>
+waystonenohomestone=Este asentamiento no tiene una Piedra de hogar colocada.
+waystoneotherlocal=Otras Piedras guía locales
+nootherwaystones=No hay otras Piedras guía en este asentamiento.
+waystoneinvalid=Esa Piedra guía ya no existe.
+
+[misc]
+alreadyhashomestone=Este asentamiento ya tiene una Piedra de hogar.

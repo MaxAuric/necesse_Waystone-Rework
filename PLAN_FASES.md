@@ -24,18 +24,18 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila, se pr
   - [x] **Portal estilo Valheim** (`DEMONIC_WORKSTATION`: `100 Piedras + 7 Amatistas`, devolviendo 1 solo ítem al suelo al picar cualquiera de sus 4 tiles).
   - [x] **Globalstone** (`DEMONIC_WORKSTATION`: `100 Piedras + 10 Cobre + 10 Hierro + 10 Oro + 10 Demoníaco + 30 Cuarzo`, devolviendo 1 solo ítem al suelo al picar).
   - [x] **Libro de notas** (`WORKSTATION`: `1 Libro`).
-- [ ] **Prueba in-game:** Craftear, colocar y picar los 3 nuevos objetos/ítems; verificar proporciones, colisiones (`4x1` con centro transitable y `2x1` alto), estética, íconos `32x32` en inventario y colocación de Waystones crafteadas.
+- [x] **Prueba in-game:** Craftear, colocar y picar los 3 nuevos objetos/ítems; verificar proporciones, colisiones (`4x1` con centro transitable y `2x1` alto), estética, íconos `32x32` en inventario y colocación de Waystones crafteadas.
 
 ---
 
 ## Fase 3 — Rework de Homestone (Entre asentamientos) y Waystone (Mini-menú local)
-- [ ] Implementar registro global persistente en `WorldData` de Homestones (máx. 1 por asentamiento, heredando dinámicamente el nombre del asentamiento y limpiando registros al destruir).
-- [ ] Rediseñar la interfaz de **Homestone** dividida verticalmente en dos mitades:
-  - [ ] **Arriba:** Waystones locales (formato nativo).
-  - [ ] **Abajo:** Lista de Homestones de otros asentamientos del mismo jugador/equipo (`PlayerTeam`) con teletransporte seguro entre niveles/regiones.
-- [ ] Implementar la nueva interfaz de **Waystone** (Opción B):
-  - [ ] **Primera opción arriba:** la Homestone del asentamiento.
-  - [ ] **Debajo:** el resto de Waystones locales del asentamiento para viajar *Waystone ↔ Waystone*.
+- [x] Implementar registro global persistente en `WorldData` de Homestones (máx. 1 por asentamiento, heredando dinámicamente el nombre del asentamiento y limpiando registros al destruir).
+- [x] Rediseñar la interfaz de **Homestone** dividida verticalmente en dos mitades:
+  - [x] **Arriba:** Waystones locales (formato nativo).
+  - [x] **Abajo:** Lista de Homestones de otros asentamientos del mismo jugador/equipo (`PlayerTeam`) con teletransporte seguro entre niveles/regiones.
+- [x] Implementar la nueva interfaz de **Waystone** (Opción B):
+  - [x] **Primera opción arriba:** la Homestone del asentamiento.
+  - [x] **Debajo:** el resto de Waystones locales del asentamiento para viajar *Waystone ↔ Waystone*.
 - [ ] **Prueba in-game:** Probar viaje entre 2 asentamientos por Homestone, renombrar asentamiento y comprobar actualización automática, y probar viaje *Waystone ↔ Waystone* dentro de una base.
 
 ---

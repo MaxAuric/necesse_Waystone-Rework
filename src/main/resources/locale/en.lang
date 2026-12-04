@@ -18,3 +18,20 @@ nopermission=You do not have permission to use this portal.
 incursionblocked=Global portals cannot be used inside Incursions.
 settlementlimit=Cannot link two global portals inside the same settlement.
 onehomestone=This settlement already has a Homestone.
+
+[ui]
+homestonewaystonesheader=Local Waystones (<count> / <max>)
+homestonenowaystones=No Waystones placed in this settlement yet.
+homestoneotherbases=Other Settlements
+nootherhomestones=No other accessible settlements have a Homestone yet.
+homestoneinvalid=That Homestone no longer exists.
+homestonenosettlement=This Homestone is not inside a settlement.
+waystonemenutitle=Waystone Travel
+waystonehomestonebtn=[Homestone] <name>
+waystonenohomestone=This settlement has no Homestone placed.
+waystoneotherlocal=Other Local Waystones
+nootherwaystones=No other Waystones in this settlement.
+waystoneinvalid=That Waystone no longer exists.
+
+[misc]
+alreadyhashomestone=This settlement already has a Homestone.

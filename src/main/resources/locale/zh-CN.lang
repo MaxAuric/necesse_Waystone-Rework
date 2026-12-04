@@ -18,3 +18,20 @@ nopermission=你没有权限使用此传送门。
 incursionblocked=全局传送门无法在入侵中使用。
 settlementlimit=无法在同一定居点内连接两个全局传送门。
 onehomestone=该定居点已经有一座家园石了。
+
+[ui]
+homestonewaystonesheader=本地路标石 (<count> / <max>)
+homestonenowaystones=该定居点尚未放置路标石。
+homestoneotherbases=其他定居点
+nootherhomestones=暂无其他可访问的定居点拥有家园石。
+homestoneinvalid=该家园石已不存在。
+homestonenosettlement=该家园石不在定居点内。
+waystonemenutitle=路标石传送
+waystonehomestonebtn=[家园石] <name>
+waystonenohomestone=该定居点尚未放置家园石。
+waystoneotherlocal=其他本地路标石
+nootherwaystones=该定居点没有其他路标石。
+waystoneinvalid=该路标石已不存在。
+
+[misc]
+alreadyhashomestone=该定居点已经有一座家园石了。

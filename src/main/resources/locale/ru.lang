@@ -18,3 +18,20 @@ nopermission=У вас нет прав для использования это�
 incursionblocked=Глобальные порталы не работают во вторжениях.
 settlementlimit=Нельзя связать два глобальных портала в одном поселении.
 onehomestone=В этом поселении уже есть Камень дома.
+
+[ui]
+homestonewaystonesheader=Местные путевые камни (<count> / <max>)
+homestonenowaystones=В этом поселении пока нет путевых камней.
+homestoneotherbases=Другие поселения
+nootherhomestones=В других доступных поселениях пока нет Камня дома.
+homestoneinvalid=Этот Камень дома больше не существует.
+homestonenosettlement=Этот Камень дома не находится в поселении.
+waystonemenutitle=Перемещение по путевому камню
+waystonehomestonebtn=[Камень дома] <name>
+waystonenohomestone=В этом поселении не установлен Камень дома.
+waystoneotherlocal=Другие местные путевые камни
+nootherwaystones=В этом поселении нет других путевых камней.
+waystoneinvalid=Этот путевой камень больше не существует.
+
+[misc]
+alreadyhashomestone=В этом поселении уже есть Камень дома.
