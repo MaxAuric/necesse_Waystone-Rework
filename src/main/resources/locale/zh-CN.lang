@@ -1,0 +1,20 @@
+[object]
+valheimportal=符文传送门
+globalstone=全域石碑
+
+[item]
+waystonenotebook=笔记本
+
+[waystonerework]
+othersettlements=其他定居点
+localwaystones=本地路标石
+teleport=传送
+portalname=传送门名称
+save=保存
+close=关闭
+page=第 <current> / <total> 页
+titleplaceholder=书本标题...
+nopermission=你没有权限使用此传送门。
+incursionblocked=全局传送门无法在入侵中使用。
+settlementlimit=无法在同一定居点内连接两个全局传送门。
+onehomestone=该定居点已经有一座家园石了。

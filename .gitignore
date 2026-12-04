@@ -20,3 +20,6 @@ mods/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local design sketches
+Boceto_*.jpg

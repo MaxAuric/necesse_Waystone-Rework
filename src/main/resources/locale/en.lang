@@ -1,0 +1,20 @@
+[object]
+valheimportal=Runic Portal
+globalstone=Globalstone
+
+[item]
+waystonenotebook=Notebook
+
+[waystonerework]
+othersettlements=Other Settlements
+localwaystones=Local Waystones
+teleport=Teleport
+portalname=Portal Name
+save=Save
+close=Close
+page=Page <current> / <total>
+titleplaceholder=Book title...
+nopermission=You do not have permission to use this portal.
+incursionblocked=Global portals cannot be used inside Incursions.
+settlementlimit=Cannot link two global portals inside the same settlement.
+onehomestone=This settlement already has a Homestone.

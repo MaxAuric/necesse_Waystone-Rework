@@ -1,0 +1,20 @@
+[object]
+valheimportal=Portal Rúnico
+globalstone=Piedra Global
+
+[item]
+waystonenotebook=Libro de notas
+
+[waystonerework]
+othersettlements=Otros asentamientos
+localwaystones=Piedras guía locales
+teleport=Teletransportar
+portalname=Nombre del portal
+save=Guardar
+close=Cerrar
+page=Página <current> / <total>
+titleplaceholder=Título del libro...
+nopermission=No tienes permiso para usar este portal.
+incursionblocked=Los portales globales no funcionan dentro de Incursiones.
+settlementlimit=No se pueden conectar dos portales globales dentro del mismo asentamiento.
+onehomestone=Este asentamiento ya tiene una Piedra de hogar.

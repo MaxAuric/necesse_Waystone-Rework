@@ -1,0 +1,20 @@
+[object]
+valheimportal=Рунический портал
+globalstone=Глобальный камень
+
+[item]
+waystonenotebook=Записная книжка
+
+[waystonerework]
+othersettlements=Другие поселения
+localwaystones=Местные путевые камни
+teleport=Телепортироваться
+portalname=Название портала
+save=Сохранить
+close=Закрыть
+page=Страница <current> / <total>
+titleplaceholder=Название книги...
+nopermission=У вас нет прав для использования этого портала.
+incursionblocked=Глобальные порталы не работают во вторжениях.
+settlementlimit=Нельзя связать два глобальных портала в одном поселении.
+onehomestone=В этом поселении уже есть Камень дома.

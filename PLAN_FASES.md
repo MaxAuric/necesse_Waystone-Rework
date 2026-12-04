@@ -5,12 +5,12 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila, se pr
 ---
 
 ## Fase 1 — Proyecto base Gradle (`1.4.0`) + 4 idiomas + Recetas base y Recuperación
-- [ ] Crear estructura Gradle (`gradlew`, `settings.gradle`, `build.gradle`) en `Waystone-Rework/` apuntando a Necesse `1.4.0`.
-- [ ] Configurar metadatos del mod (`maxauric.waystonerework`, `Waystone Rework`, autor `MaxAuric`, `clientside = false`) y preparar `src/main/resources/preview.png`.
-- [ ] Crear clase principal `@ModEntry` (`WaystoneReworkMod`) y los 4 archivos de localización (`en.lang`, `es.lang`, `ru.lang`, `zh-CN.lang`).
-- [ ] Añadir recetas de crafteo en **Estación de trabajo demoníaca** para `Waystone` (`25 Piedras + 5 Hierro + 2 Oro`) y `Homestone` (`50 Piedras + 10 Hierro + 5 Oro`), manteniendo compra al Mago y regalo del Anciano.
-- [ ] Hacer que `Waystone` y `Homestone` devuelvan su ítem al picarlas.
-- [ ] Garantizar un **mínimo de 2 ranuras** de Waystone desde el inicio (`Math.max(2, vanillaSlots)`), escalando nativamente tras el pantano/desierto hasta 10.
+- [x] Crear estructura Gradle (`gradlew`, `settings.gradle`, `build.gradle`) en `Waystone-Rework/` apuntando a Necesse `1.4.0`.
+- [x] Configurar metadatos del mod (`maxauric.waystonerework`, `Waystone Rework`, autor `MaxAuric`, `clientside = false`) y preparar `src/main/resources/preview.png`.
+- [x] Crear clase principal `@ModEntry` (`WaystoneReworkMod`) y los 4 archivos de localización (`en.lang`, `es.lang`, `ru.lang`, `zh-CN.lang`).
+- [x] Añadir recetas de crafteo en **Estación de trabajo demoníaca** para `Waystone` (`25 Piedras + 5 Hierro + 2 Oro`) y `Homestone` (`50 Piedras + 10 Hierro + 5 Oro`), manteniendo compra al Mago y regalo del Anciano.
+- [x] Hacer que `Waystone` y `Homestone` devuelvan su ítem al picarlas.
+- [x] Garantizar un **mínimo de 2 ranuras** de Waystone desde el inicio (`Math.max(2, vanillaSlots)`), escalando nativamente tras el pantano/desierto hasta 10.
 - [ ] **Prueba in-game:** Confirmar carga del mod en Mods, crafteo de Waystone/Homestone, mínimo 2 ranuras y recuperación al picarlas.
 
 ---
