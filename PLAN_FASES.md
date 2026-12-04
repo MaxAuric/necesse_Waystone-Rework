@@ -11,20 +11,20 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila, se pr
 - [x] Añadir recetas de crafteo en **Estación de trabajo demoníaca** para `Waystone` (`25 Piedras + 5 Hierro + 2 Oro`) y `Homestone` (`50 Piedras + 10 Hierro + 5 Oro`), manteniendo compra al Mago y regalo del Anciano.
 - [x] Hacer que `Waystone` y `Homestone` devuelvan su ítem al picarlas.
 - [x] Garantizar un **mínimo de 2 ranuras** de Waystone desde el inicio (`Math.max(2, vanillaSlots)`), escalando nativamente tras el pantano/desierto hasta 10.
-- [ ] **Prueba in-game:** Confirmar carga del mod en Mods, crafteo de Waystone/Homestone, mínimo 2 ranuras y recuperación al picarlas.
+- [x] **Prueba in-game:** Confirmar carga del mod en Mods, crafteo de Waystone/Homestone, mínimo 2 ranuras y recuperación al picarlas (+ fix de vinculación automática al asentamiento en Waystones crafteadas).
 
 ---
 
 ## Fase 2 — Arte Pixel Art y Objetos/Ítems nuevos (Estética y colocación sin lógica de teletransporte aún)
-- [ ] Diseñar y aprobar los sprites pixel art estilo Necesse:
-  - [ ] **Portal estilo Valheim (`4` frames):** `4x1` bloques de ancho (2 laterales sólidos + 2 centrales transitables), anillo rúnico con 7 amatistas y vórtice púrpura-azul basado en `Boceto_portal.jpg`.
-  - [ ] **Globalstone estilo Necesse (`4` frames):** `2x1` bloques de base y ~4 bloques de alto visual (`64x128`), pilar de cuarzo con anillos metálicos y runas doradas basado en `Boceto_globalstone.jpg`.
-  - [ ] **Libro de notas:** sprite editado a partir del `book` nativo de Necesse.
-- [ ] Registrar los 3 objetos/ítems nuevos con sus recetas de crafteo:
-  - [ ] **Portal estilo Valheim** (`DEMONIC_WORKSTATION`: `100 Piedras + 7 Amatistas`, devolviendo 1 solo ítem al picar cualquiera de sus 4 tiles).
-  - [ ] **Globalstone** (`DEMONIC_WORKSTATION`: `100 Piedras + 10 Cobre + 10 Hierro + 10 Oro + 10 Demoníaco + 30 Cuarzo`, devolviendo 1 solo ítem al picar).
-  - [ ] **Libro de notas** (`WORKSTATION`: `1 Libro`).
-- [ ] **Prueba in-game:** Craftear, colocar y picar los 3 nuevos objetos/ítems; verificar proporciones, colisiones (`4x1` con centro transitable y `2x1` alto), estética e íconos en inventario.
+- [x] Diseñar y crear los sprites pixel art estilo Necesse (versión detallada 4 frames en mundo + versión simplificada `32x32` para inventario):
+  - [x] **Portal estilo Valheim (`4` frames):** `objects/valheimportal.png` (`4x1` bloques, 2 laterales sólidos + 2 centrales transitables, 7 amatistas + vórtice) + ícono `items/valheimportal.png` (`32x32`).
+  - [x] **Globalstone estilo Necesse (`4` frames):** `objects/globalstone.png` (`2x1` base, ~4 bloques de alto `64x128`, pilar de cuarzo + anillos + runas doradas) + ícono `items/globalstone.png` (`32x32`).
+  - [x] **Libro de notas:** ícono `items/waystonenotebook.png` (`32x32`, tapa cuero + emblema dorado + marcapáginas + pluma).
+- [x] Registrar los 3 objetos/ítems nuevos con sus recetas de crafteo:
+  - [x] **Portal estilo Valheim** (`DEMONIC_WORKSTATION`: `100 Piedras + 7 Amatistas`, devolviendo 1 solo ítem al suelo al picar cualquiera de sus 4 tiles).
+  - [x] **Globalstone** (`DEMONIC_WORKSTATION`: `100 Piedras + 10 Cobre + 10 Hierro + 10 Oro + 10 Demoníaco + 30 Cuarzo`, devolviendo 1 solo ítem al suelo al picar).
+  - [x] **Libro de notas** (`WORKSTATION`: `1 Libro`).
+- [ ] **Prueba in-game:** Craftear, colocar y picar los 3 nuevos objetos/ítems; verificar proporciones, colisiones (`4x1` con centro transitable y `2x1` alto), estética, íconos `32x32` en inventario y colocación de Waystones crafteadas.
 
 ---
 
