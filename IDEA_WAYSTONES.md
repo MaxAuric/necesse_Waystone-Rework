@@ -24,20 +24,19 @@
 4. **Libros de notas (estilo Minecraft):**
    - **Nuevo ítem** donde los jugadores pueden escribir, editar y guardar notas/páginas directamente dentro del juego (ideal para anotar los nombres de sus portales, coordenadas o recordatorios, e incluso compartir el libro con amigos en multijugador).
 
-### Preguntas abiertas para refinar el diseño
-1. **¿Cómo se obtienen el Portal Global y el Libro de notas?**
-   - ¿Crafteo en mesa de trabajo / yunque / estación demoníaca (y desde qué etapa del juego: temprano, tras el 1.er jefe, o siempre)? ¿O comprados al Mago/Mercader?
-2. **¿Sprites nuevos o reutilizados/recoloreados?**
-   - Como mencionaste que esta vez planeas añadir cosas nuevas: ¿vas a preparar sprites `.png` propios para el **Portal Global** y el **Libro de notas**, o quieres que usemos sprites base/recoloreados mientras desarrollamos?
-3. **Regla exacta de portales en asentamientos:**
-   - ¿Bloqueamos **colocar** un segundo Portal Global dentro del mismo asentamiento, o permitimos colocarlo pero **no** que se conecte con otro dentro del mismo asentamiento? *(Permitir máximo 1 Portal Global por asentamiento es muy claro y evita confusiones; también hay que ver si 1 portal en Base A puede ir a Base B o solo a exteriores).*
-4. **Multijugador en Homestones y Portales Globales:**
-   - En **Homestones entre bases**: ¿puedes ver y viajar solo a las Homestones de tu **equipo/propiedad**, o a todas las Homestones públicas del servidor?
-   - En **Portales Globales**: ¿los nombres son **globales para todo el servidor** (como en Valheim, donde cualquiera puede entrar al portal `"JefeNieve"`), o privados por jugador/equipo?
-5. **Emparejamiento 1 a 1 vs. Red con el mismo nombre:**
-   - En Valheim es estrictamente **1 a 1** (si hay 2 portales llamados `"Cueva"`, se conectan entre sí; si pones un 3.º llamado `"Cueva"`, queda desconectado hasta renombrarlo). ¿Lo hacemos **1 a 1 exacto estilo Valheim**?
-6. **Idiomas desde la `v1.0`:**
-   - ¿Mantenemos el estándar de **4 idiomas** (`es.lang`, `en.lang`, `ru.lang`, `zh-CN.lang`) desde el inicio igual que en *Time Skip*?
+### Decisiones confirmadas
+- **Homestone entre asentamientos:** Cada asentamiento tiene **máximo 1 Homestone**; desde ella se puede viajar a las Homestones de los demás asentamientos.
+- **Emparejamiento 1 a 1 estilo Valheim:** Dos Portales Globales con el mismo nombre se conectan entre sí; si se coloca un **3.º portal** con el mismo nombre, permanece desconectado hasta renombrar uno de los otros dos.
+- **Libro de notas:** Se fabrica de forma sencilla a partir de **1 libro base** (`book`, material nativo de Necesse), con sprite editado a partir del libro original (recoloreado o versión libro abierto).
+- **Sprites del Portal Global:** Spritesheet pixel art de **4 a 5 frames** (1 estado base apagado + animación de apertura/portal activo/cierre).
+- **Multi-idioma desde `v1.0`:** Soporte nativo para **Español (`es.lang`)**, **Inglés (`en.lang`)**, **Ruso (`ru.lang`)** y **Chino Simplificado (`zh-CN.lang`)**.
+
+### Preguntas abiertas para cerrar el diseño
+1. **Receta del Portal Global:** ¿Cómo y en qué momento del juego se craftea o consigue el Portal Global (ej. madera + piedra + polvo de vacío/cristales, o comprado al Mago)?
+2. **Portales Globales en Multijugador:** ¿Nombres 100% globales compartidos en todo el servidor (como Valheim) o añadir un checkbox opcional *"Solo mi equipo"* en cada portal?
+3. **Nueva interfaz de `Homestone`:** Pestañas/secciones separadas: **[Waystones locales]** y **[Otros asentamientos (Homestones)]**.
+4. **Nueva interfaz de `Waystone`:** ¿Click derecho vuelve directo a la Homestone (1 clic), o abre una mini-interfaz para viajar tanto a la Homestone como a **otras Waystones del mismo asentamiento**?
+5. **Interacción con el `Portal Global`:** ¿Click derecho abre su mini-ventana (campo de nombre + estado de conexión + botón *Viajar*), o click derecho viaja directo si está conectado y otra acción lo renombra?
 
 ---
 
