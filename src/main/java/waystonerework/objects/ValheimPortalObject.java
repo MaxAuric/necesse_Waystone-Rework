@@ -136,10 +136,11 @@ public class ValheimPortalObject extends GameObject {
 
     @Override
     public void onDestroyed(Level level, int layerID, int x, int y, Attacker attacker, ServerClient client, ArrayList<ItemPickupEntity> itemsDropped) {
-        if (partIndex == 0 && level != null && level.isServer()) {
+        if (level != null && level.isServer()) {
+            Point masterPos = getMultiTile(0).getMasterTilePos(x, y).orElse(new Point(x - partIndex, y));
             WaystoneNetworkWorldData network = WaystoneNetworkWorldData.getData(level);
             if (network != null) {
-                network.unregisterPortal(level, x, y);
+                network.unregisterPortal(level, masterPos.x, masterPos.y);
             }
         }
         super.onDestroyed(level, layerID, x, y, attacker, client, itemsDropped);

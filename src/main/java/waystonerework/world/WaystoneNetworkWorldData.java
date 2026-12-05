@@ -611,6 +611,9 @@ public class WaystoneNetworkWorldData extends WorldData {
         if (level != null && level.isIncursionLevel) {
             return PortalLinkStatus.INCURSION_BLOCKED;
         }
+        if (level != null && level.isServer()) {
+            pruneGhostPortalsInLoadedLevels(level.getServer());
+        }
         String norm = self.portalName.toLowerCase();
         List<PortalRecord> matches = new ArrayList<>();
         for (PortalRecord rec : portals.values()) {
@@ -761,6 +764,29 @@ public class WaystoneNetworkWorldData extends WorldData {
     }
 
     /**
+     * Removes any stale/ghost portal records whose tile is currently loaded on the server
+     * but no longer contains a ValheimPortalObject or GlobalstoneObject.
+     */
+    public void pruneGhostPortalsInLoadedLevels(Server server) {
+        if (server == null || server.world == null || server.world.levelManager == null) {
+            return;
+        }
+        Iterator<Map.Entry<String, PortalRecord>> it = portals.entrySet().iterator();
+        while (it.hasNext()) {
+            PortalRecord rec = it.next().getValue();
+            if (server.world.levelManager.isLoaded(rec.levelIdentifier)) {
+                Level loadedLevel = server.world.levelManager.getLevel(rec.levelIdentifier);
+                if (loadedLevel != null && loadedLevel.regionManager.isTileLoaded(rec.tileX, rec.tileY)) {
+                    GameObject obj = loadedLevel.getObject(rec.tileX, rec.tileY);
+                    if (!(obj instanceof ValheimPortalObject) && !(obj instanceof GlobalstoneObject)) {
+                        it.remove();
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Syncs all loaded GlobalPortalObjectEntities across all loaded server levels so
      * visual pairing/proximity state updates immediately when portals are renamed/placed/removed.
      */
@@ -768,6 +794,7 @@ public class WaystoneNetworkWorldData extends WorldData {
         if (server == null || server.world == null || server.world.levelManager == null) {
             return;
         }
+        pruneGhostPortalsInLoadedLevels(server);
         for (Level loadedLevel : server.world.levelManager.getLoadedLevels()) {
             if (loadedLevel == null) {
                 continue;

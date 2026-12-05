@@ -22,10 +22,10 @@ import java.awt.Color;
  */
 public class PortalMenuContainerForm extends ContainerForm<PortalMenuContainer> {
 
-    private static final int FORM_WIDTH = 360;
+    private static final int FORM_WIDTH = 440;
 
     public PortalMenuContainerForm(Client client, PortalMenuContainer container) {
-        super(client, FORM_WIDTH, container.isGlobalstone ? 190 : 144, container);
+        super(client, FORM_WIDTH, container.isGlobalstone ? 186 : 140, container);
 
         String title = Localization.translate("object", container.isGlobalstone ? "globalstone" : "valheimportal");
         this.addComponent(new FormLabel(title, new FontOptions(18), FormLabel.ALIGN_MID, FORM_WIDTH / 2, 10, FORM_WIDTH - 24));
@@ -40,13 +40,13 @@ public class PortalMenuContainerForm extends ContainerForm<PortalMenuContainer> 
                 FORM_WIDTH - 32
         ));
 
-        // Name input with hard 20-char limit & live 0/20 counter
+        // Name input with hard 20-char limit & live 0/20 counter (generous width + SIZE_24 so text never overlaps counter)
         int saveBtnW = 86;
         int inputW = FORM_WIDTH - 32 - saveBtnW - 8;
         CounterTextInput nameInput = this.addComponent(new CounterTextInput(
                 16,
-                56,
-                FormInputSize.SIZE_32,
+                58,
+                FormInputSize.SIZE_24,
                 inputW,
                 WaystoneNetworkWorldData.MAX_PORTAL_NAME_LENGTH
         ));
@@ -57,9 +57,9 @@ public class PortalMenuContainerForm extends ContainerForm<PortalMenuContainer> 
         FormTextButton saveBtn = this.addComponent(new FormTextButton(
                 Localization.translate("waystonerework", "save"),
                 16 + inputW + 8,
-                56,
+                58,
                 saveBtnW,
-                FormInputSize.SIZE_32,
+                FormInputSize.SIZE_24,
                 ButtonColor.BASE
         ));
         saveBtn.onClicked(e -> container.renamePortal.runAndSend(nameInput.getText()));

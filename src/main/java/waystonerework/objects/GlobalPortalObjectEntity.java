@@ -162,6 +162,14 @@ public class GlobalPortalObjectEntity extends ObjectEntity {
     }
 
     @Override
+    public void init() {
+        super.init();
+        if (this.isServer()) {
+            syncFromNetwork();
+        }
+    }
+
+    @Override
     public void clientTick() {
         super.clientTick();
         boolean shouldBeLit = this.isPaired && hasNearbyPlayer();

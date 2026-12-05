@@ -28,7 +28,7 @@ import java.awt.Rectangle;
  */
 public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomestoneContainer> {
 
-    private static final int FORM_WIDTH = 440;
+    private static final int FORM_WIDTH = 468;
     private static final int FORM_HEIGHT = 486;
 
     private final FormLabel waystonesHeader;
