@@ -27,8 +27,8 @@ import waystonerework.containers.NotebookContainer;
 public class NotebookItem extends Item {
 
     public static final String ITEM_ID = "waystonenotebook";
-    public static final int MAX_TITLE_LENGTH = 40;
-    public static final int MAX_PAGES = 15;
+    public static final int MAX_TITLE_LENGTH = 20;
+    public static final int MAX_PAGES = 10;
     public static final int MAX_PAGE_CHARS = 600;
 
     public static final String GND_BOOK_ID = "bookID";

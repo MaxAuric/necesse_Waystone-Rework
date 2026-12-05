@@ -95,6 +95,8 @@ public class GlobalPortalObjectEntity extends ObjectEntity {
             }
         }
         syncFromNetwork();
+        // Always mark dirty after an explicit rename so clients immediately receive the new hover tooltip name
+        this.markDirty();
     }
 
     /**
@@ -117,8 +119,7 @@ public class GlobalPortalObjectEntity extends ObjectEntity {
         if (rec == null) {
             return;
         }
-        boolean pairedNow = !rec.portalName.isEmpty()
-                && (network.getLinkStatus(this.getLevel(), rec) == WaystoneNetworkWorldData.PortalLinkStatus.LINKED);
+        boolean pairedNow = (network.getLinkStatus(this.getLevel(), rec) == WaystoneNetworkWorldData.PortalLinkStatus.LINKED);
         boolean changed = !rec.portalName.equals(this.portalName) || pairedNow != this.isPaired;
         this.portalName = rec.portalName;
         this.isPaired = pairedNow;

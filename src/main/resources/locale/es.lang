@@ -49,6 +49,7 @@ cmdportalpersonalon=Tus portales ahora son PÚBLICOS para otros jugadores (modo 
 cmdportalpersonaloff=Tus portales ahora son PRIVADOS solo para ti (modo del servidor: <mode>).
 notebooksaved=¡Libro de notas guardado!
 notebookmissing=No se pudo guardar: el Libro de notas ya no está en tu inventario.
+notebookformathelp=Etiquetas de formato:\n<color=red|blue|green|yellow|orange|purple|pink|cyan|gray|white|default>\nEstilos: <b>negrita</b>, <i>cursiva</i>, <u>subrayado</u>, <s>tachado</s>\nTamaños: <h1>título</h1>, <h2>subtítulo</h2>, <big>grande</big>, <small>pequeño</small>
 
 [itemtooltip]
 notebookusetip=Click izquierdo para escribir y leer notas.

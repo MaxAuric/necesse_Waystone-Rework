@@ -19,15 +19,17 @@ import necesse.gfx.gameFont.FontOptions;
 import necesse.gfx.ui.ButtonColor;
 import waystonerework.items.NotebookItem;
 import waystonerework.ui.CounterTextInput;
+import waystonerework.ui.NotebookRichText;
 
 import java.awt.Color;
 import java.awt.Rectangle;
 
 /**
  * Editable Minecraft-style multipage Notebook UI:
- * - Editable title (max 40 chars, live X/40 counter)
- * - 15 editable pages (~600 chars/page, UTF-8) inside a scrollable FormTextBox
- * - Previous / Next page buttons, live Page X / 15 + char counter, Save & Close buttons
+ * - Editable title (max 20 chars, live X/20 counter)
+ * - 10 editable pages (~600 chars/page, UTF-8) with high-contrast dark ink on parchment
+ * - Live Valheim-style <color=...> + inline formatting tags (<b>, <i>, <u>, <s>, <h1>, <h2>, <big>, <small>)
+ * - Help tooltip button (?) showing all available formatting codes
  */
 public class NotebookContainerForm extends ContainerForm<NotebookContainer> {
 
@@ -59,46 +61,58 @@ public class NotebookContainerForm extends ContainerForm<NotebookContainer> {
                 FormLabel.ALIGN_MID,
                 FORM_WIDTH / 2,
                 10,
-                FORM_WIDTH - 24
+                FORM_WIDTH - 64
         ));
 
-        // Title input (max 40 chars with live X/40 counter)
+        // Help (?) button showing formatting tags cheat-sheet on hover
+        FormTextButton helpBtn = this.addComponent(new FormTextButton(
+                "?",
+                FORM_WIDTH - 40,
+                8,
+                24,
+                FormInputSize.SIZE_20,
+                ButtonColor.BASE
+        ));
+        helpBtn.setTooltip(Localization.translate("ui", "notebookformathelp"));
+
+        // Title input (max 20 chars with live X/20 counter)
         this.titleInput = this.addComponent(new CounterTextInput(
                 16,
                 38,
-                FormInputSize.SIZE_24,
+                FormInputSize.SIZE_20,
                 FORM_WIDTH - 32,
                 NotebookItem.MAX_TITLE_LENGTH
         ));
         this.titleInput.placeHolder = new LocalMessage("waystonerework", "titleplaceholder");
         this.titleInput.setText(container.title != null ? container.title : "");
 
-        // Multiline page editor inside a scrollable content box
-        this.pageBox = this.addComponent(new FormContentBox(16, 72, FORM_WIDTH - 32, 314, GameBackground.textBox));
+        // Multiline page editor inside parchment box with high-contrast dark ink & live rich-text parsers
+        this.pageBox = this.addComponent(new FormContentBox(16, 68, FORM_WIDTH - 32, 318, GameBackground.textBox));
         int editorW = this.pageBox.getWidth() - this.pageBox.getScrollBarWidth() - 16;
         this.pageTextBox = this.pageBox.addComponent(new FormTextBox(
-                new FontOptions(15).color(new Color(240, 236, 224)),
+                new FontOptions(15).color(NotebookRichText.DEFAULT_INK),
                 FairType.TextAlign.LEFT,
-                new Color(240, 236, 224),
+                NotebookRichText.DEFAULT_INK,
                 6,
                 6,
                 editorW,
                 22,
                 NotebookItem.MAX_PAGE_CHARS
         ));
+        this.pageTextBox.setParsers(NotebookRichText.getParsers(15));
         this.pageTextBox.allowTyping = true;
-        this.pageTextBox.setEmptyTextSpace(new Rectangle(0, 0, editorW, 290));
+        this.pageTextBox.setEmptyTextSpace(new Rectangle(0, 0, editorW, 294));
         this.pageTextBox.setText(this.draftPages[0]);
         this.pageTextBox.setTyping(true);
-        this.pageBox.setContentBox(new Rectangle(0, 0, editorW + 8, 300));
+        this.pageBox.setContentBox(new Rectangle(0, 0, editorW + 8, 304));
 
-        // Page char counter (bottom-right just below editor)
+        // High-contrast page char counter (bottom-right just below editor)
         this.charCountLabel = this.addComponent(new FormLabel(
                 "0/" + NotebookItem.MAX_PAGE_CHARS,
-                new FontOptions(12).color(new Color(190, 190, 190)),
+                new FontOptions(14).color(new Color(38, 28, 20)),
                 FormLabel.ALIGN_RIGHT,
                 FORM_WIDTH - 18,
-                392,
+                394,
                 120
         ));
 
@@ -108,7 +122,7 @@ public class NotebookContainerForm extends ContainerForm<NotebookContainer> {
 
         this.pageLabel = this.addComponent(new FormLabel(
                 "",
-                new FontOptions(14),
+                new FontOptions(14).color(new Color(38, 28, 20)),
                 FormLabel.ALIGN_MID,
                 114,
                 396,

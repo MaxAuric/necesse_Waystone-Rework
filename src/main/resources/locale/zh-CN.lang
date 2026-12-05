@@ -49,6 +49,7 @@ cmdportalpersonalon=你的传送门现已对其他玩家公开（服务器模式
 cmdportalpersonaloff=你的传送门现已设为仅自己可用（服务器模式：<mode>）。
 notebooksaved=笔记本已保存！
 notebookmissing=无法保存：笔记本已不在你的背包中。
+notebookformathelp=格式标签：\n<color=red|blue|green|yellow|orange|purple|pink|cyan|gray|white|default>\n样式：<b>粗体</b>, <i>斜体</i>, <u>下划线</u>, <s>删除线</s>\n字号：<h1>标题</h1>, <h2>副标题</h2>, <big>大号</big>, <small>小号</small>
 
 [itemtooltip]
 notebookusetip=左键点击以编写和阅读笔记。

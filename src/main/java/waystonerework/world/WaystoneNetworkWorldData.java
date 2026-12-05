@@ -548,7 +548,7 @@ public class WaystoneNetworkWorldData extends WorldData {
             return null;
         }
         String sanitized = sanitizePortalName(portalName);
-        long seq = sanitized.isEmpty() ? 0L : ++this.nextNamedSequence;
+        long seq = ++this.nextNamedSequence;
         PortalRecord rec = new PortalRecord(
                 level.getIdentifier(),
                 tileX,
@@ -591,7 +591,7 @@ public class WaystoneNetworkWorldData extends WorldData {
             String sanitized = sanitizePortalName(newName);
             if (!sanitized.equals(rec.portalName)) {
                 rec.portalName = sanitized;
-                rec.namedSequence = sanitized.isEmpty() ? 0L : ++this.nextNamedSequence;
+                rec.namedSequence = ++this.nextNamedSequence;
             }
             refreshAllLoadedPortals(level.getServer());
         }
@@ -629,26 +629,25 @@ public class WaystoneNetworkWorldData extends WorldData {
 
     private List<PortalRecord> getSortedMatchingPortals(PortalRecord self) {
         List<PortalRecord> matches = new ArrayList<>();
-        if (self == null || self.portalName == null || self.portalName.isEmpty()) {
+        if (self == null) {
             return matches;
         }
-        // Strict case-sensitive match ("b" != "B")
+        String selfName = self.portalName != null ? self.portalName : "";
+        // Strict case-sensitive match ("b" != "B"); unnamed ("") portals also pair 1-to-1 like Valheim
         for (PortalRecord rec : portals.values()) {
-            if (rec.portalName != null
-                    && !rec.portalName.isEmpty()
-                    && rec.portalName.equals(self.portalName)
-                    && isSamePairingScope(self, rec)) {
+            String recName = rec.portalName != null ? rec.portalName : "";
+            if (recName.equals(selfName) && isSamePairingScope(self, rec)) {
                 matches.add(rec);
             }
         }
-        // First 2 named portals win the 1-to-1 pair; 3rd+ stay disconnected until one of the first 2 is broken/renamed
+        // First 2 portals win the 1-to-1 pair; 3rd+ stay disconnected until one of the first 2 is broken/renamed
         matches.sort(Comparator.comparingLong((PortalRecord r) -> r.namedSequence).thenComparing(r -> r.key));
         return matches;
     }
 
     public PortalLinkStatus getLinkStatus(Level level, PortalRecord self) {
-        if (self == null || self.portalName == null || self.portalName.isEmpty()) {
-            return PortalLinkStatus.UNNAMED;
+        if (self == null) {
+            return PortalLinkStatus.UNPAIRED;
         }
         if (level != null && level.isIncursionLevel) {
             return PortalLinkStatus.INCURSION_BLOCKED;
@@ -682,7 +681,7 @@ public class WaystoneNetworkWorldData extends WorldData {
     }
 
     public PortalRecord findPairedPartner(Level level, PortalRecord self) {
-        if (self == null || self.portalName == null || self.portalName.isEmpty()) {
+        if (self == null) {
             return null;
         }
         if (getLinkStatus(level, self) != PortalLinkStatus.LINKED) {
