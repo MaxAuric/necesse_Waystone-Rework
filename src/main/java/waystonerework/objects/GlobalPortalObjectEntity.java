@@ -1,14 +1,21 @@
 package waystonerework.objects;
 
+import necesse.engine.gameLoop.tickManager.TickManager;
 import necesse.engine.network.PacketReader;
 import necesse.engine.network.PacketWriter;
+import necesse.engine.network.client.Client;
 import necesse.engine.network.server.ServerClient;
 import necesse.engine.save.LoadData;
 import necesse.engine.save.SaveData;
 import necesse.entity.mobs.PlayerMob;
 import necesse.entity.objectEntity.ObjectEntity;
+import necesse.gfx.gameTexture.GameTexture;
+import necesse.gfx.gameTooltips.GameTooltips;
+import necesse.gfx.gameTooltips.StringTooltips;
 import necesse.level.maps.Level;
 import waystonerework.world.WaystoneNetworkWorldData;
+
+import java.awt.Rectangle;
 
 /**
  * Shared ObjectEntity attached to the master tile (partIndex == 0) of both
@@ -21,6 +28,9 @@ public class GlobalPortalObjectEntity extends ObjectEntity {
 
     public static final float PROXIMITY_RADIUS_PX = 4.0f * 32.0f; // 4 tiles = 128 px
     private static final long FRAME_STEP_MS = 110L;
+
+    private static GameTexture portalMapIcon;
+    private static GameTexture globalstoneMapIcon;
 
     public final boolean isGlobalstone;
 
@@ -256,5 +266,45 @@ public class GlobalPortalObjectEntity extends ObjectEntity {
             }
         }
         return false;
+    }
+
+    private GameTexture getMapIconTexture() {
+        if (this.isGlobalstone) {
+            if (globalstoneMapIcon == null) {
+                globalstoneMapIcon = GameTexture.fromFile("items/" + GlobalstoneObject.MASTER_ID);
+            }
+            return globalstoneMapIcon;
+        } else {
+            if (portalMapIcon == null) {
+                portalMapIcon = GameTexture.fromFile("items/" + ValheimPortalObject.MASTER_ID);
+            }
+            return portalMapIcon;
+        }
+    }
+
+    @Override
+    public boolean shouldDrawOnMap() {
+        return true;
+    }
+
+    @Override
+    public Rectangle drawOnMapBox(double tileScale, boolean isMinimap) {
+        return new Rectangle(-14, -14, 28, 28);
+    }
+
+    @Override
+    public void drawOnMap(TickManager tickManager, Client client, int x, int y, double tileScale, Rectangle drawBounds, boolean isMinimap) {
+        GameTexture icon = getMapIconTexture();
+        if (icon != null) {
+            icon.initDraw().size(28, 28).draw(x - 14, y - 14);
+        }
+    }
+
+    @Override
+    public GameTooltips getMapTooltips() {
+        if (this.portalName != null && !this.portalName.isEmpty()) {
+            return new StringTooltips(this.portalName);
+        }
+        return new StringTooltips(this.getObject().getDisplayName());
     }
 }
