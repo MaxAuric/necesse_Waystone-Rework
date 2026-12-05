@@ -101,12 +101,15 @@ public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomest
             if (this.renamingIndex == index) {
                 int inputW = boxInnerW - 76;
                 FormTextInput nameInput = this.waystonesBox.addComponent(
-                        new FormTextInput(4, y, FormInputSize.SIZE_24, inputW, 40)
+                        new FormTextInput(4, y, FormInputSize.SIZE_24, inputW, 20)
                 );
-                nameInput.setText(wsName);
+                nameInput.setText(wsName.length() > 20 ? wsName.substring(0, 20) : wsName);
                 nameInput.setTyping(true);
                 nameInput.onSubmit(e -> {
                     String newName = nameInput.getText().trim();
+                    if (newName.length() > 20) {
+                        newName = newName.substring(0, 20).trim();
+                    }
                     if (!newName.isEmpty()) {
                         this.container.renameWaystone.runAndSend(index, newName);
                     }
@@ -119,6 +122,9 @@ public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomest
                 );
                 okBtn.onClicked(e -> {
                     String newName = nameInput.getText().trim();
+                    if (newName.length() > 20) {
+                        newName = newName.substring(0, 20).trim();
+                    }
                     if (!newName.isEmpty()) {
                         this.container.renameWaystone.runAndSend(index, newName);
                     }

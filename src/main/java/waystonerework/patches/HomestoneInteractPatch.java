@@ -10,6 +10,7 @@ import necesse.engine.world.worldData.SettlementsWorldData;
 import necesse.entity.mobs.PlayerMob;
 import necesse.level.gameObject.HomestoneObject;
 import necesse.level.maps.Level;
+import necesse.level.maps.levelData.settlementData.NetworkSettlementData;
 import necesse.level.maps.levelData.settlementData.ServerSettlementData;
 import net.bytebuddy.asm.Advice;
 import waystonerework.WaystoneReworkMod;
@@ -51,10 +52,12 @@ public class HomestoneInteractPatch {
                 : null;
 
         if (settlement != null) {
-            // Ensure this Homestone is registered in our WorldData
+            // Ensure this Homestone is registered in our WorldData with live privacy flag
+            NetworkSettlementData netData = settlementsData.getNetworkData(settlement.uniqueID);
+            boolean isPrivate = netData != null ? netData.isPrivate() : true;
             WaystoneNetworkWorldData network = WaystoneNetworkWorldData.getData(level);
             if (network != null) {
-                network.registerHomestone(settlement.uniqueID, level.getIdentifier(), tileX, tileY);
+                network.registerHomestone(settlement.uniqueID, level.getIdentifier(), tileX, tileY, isPrivate);
             }
             Packet content = ReworkedHomestoneContainer.getReworkedContainerContent(settlement, level, client);
             PacketOpenContainer packet = PacketOpenContainer.SettlementLevelObject(

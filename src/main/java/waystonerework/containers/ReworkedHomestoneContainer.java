@@ -24,8 +24,10 @@ import java.util.List;
  */
 public class ReworkedHomestoneContainer extends HomestoneContainer {
 
-    public String currentSettlementName = "";
-    public ArrayList<WaystoneNetworkWorldData.HomestoneDestination> otherHomestones = new ArrayList<>();
+    // IMPORTANT: Do NOT initialize these fields inline (= "" / = new ArrayList<>()),
+    // because super(...) calls update(content) BEFORE subclass field initializers run!
+    public String currentSettlementName;
+    public ArrayList<WaystoneNetworkWorldData.HomestoneDestination> otherHomestones;
     public final IntCustomAction teleportToHomestone;
 
     public ReworkedHomestoneContainer(
@@ -36,6 +38,12 @@ public class ReworkedHomestoneContainer extends HomestoneContainer {
             Packet content
     ) {
         super(client, uniqueSeed, settlement, levelObject, content);
+        if (this.currentSettlementName == null) {
+            this.currentSettlementName = "";
+        }
+        if (this.otherHomestones == null) {
+            this.otherHomestones = new ArrayList<>();
+        }
 
         this.teleportToHomestone = this.registerAction(new IntCustomAction() {
             @Override

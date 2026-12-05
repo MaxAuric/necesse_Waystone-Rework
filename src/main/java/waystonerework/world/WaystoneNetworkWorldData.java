@@ -1,7 +1,6 @@
 package waystonerework.world;
 
 import necesse.engine.localization.message.LocalMessage;
-import necesse.engine.network.server.Server;
 import necesse.engine.network.server.ServerClient;
 import necesse.engine.save.LoadData;
 import necesse.engine.save.SaveData;
@@ -15,6 +14,7 @@ import necesse.level.gameObject.GameObject;
 import necesse.level.gameObject.HomestoneObject;
 import necesse.level.maps.Level;
 import necesse.level.maps.levelData.settlementData.CachedSettlementData;
+import necesse.level.maps.levelData.settlementData.NetworkSettlementData;
 import necesse.level.maps.levelData.settlementData.ServerSettlementData;
 import necesse.level.maps.levelData.settlementData.Waystone;
 
@@ -29,7 +29,8 @@ import java.util.Map;
 /**
  * Persistent WorldData for Waystone Rework:
  * - Tracks all Homestones across settlements (max 1 per settlement).
- * - Dynamically resolves live settlement names and PlayerTeam permissions.
+ * - Dynamically resolves live settlement names and respects Public vs Private settlements
+ *   (Public: accessible to all players; Private: owner or same PlayerTeam only).
  * - Handles safe cross-level / cross-region teleportation with stale-entry cleanup.
  */
 public class WaystoneNetworkWorldData extends WorldData {
@@ -43,12 +44,14 @@ public class WaystoneNetworkWorldData extends WorldData {
         public final LevelIdentifier levelIdentifier;
         public final int tileX;
         public final int tileY;
+        public boolean isPrivate;
 
-        public HomestoneRecord(int settlementUniqueID, LevelIdentifier levelIdentifier, int tileX, int tileY) {
+        public HomestoneRecord(int settlementUniqueID, LevelIdentifier levelIdentifier, int tileX, int tileY, boolean isPrivate) {
             this.settlementUniqueID = settlementUniqueID;
             this.levelIdentifier = levelIdentifier;
             this.tileX = tileX;
             this.tileY = tileY;
+            this.isPrivate = isPrivate;
         }
     }
 
@@ -92,6 +95,7 @@ public class WaystoneNetworkWorldData extends WorldData {
             entry.addSafeString("levelIdentifier", rec.levelIdentifier.stringID);
             entry.addInt("tileX", rec.tileX);
             entry.addInt("tileY", rec.tileY);
+            entry.addBoolean("isPrivate", rec.isPrivate);
             hsList.addSaveData(entry);
         }
         save.addSaveData(hsList);
@@ -109,12 +113,14 @@ public class WaystoneNetworkWorldData extends WorldData {
                     String levelStr = entry.getSafeString("levelIdentifier", null, false);
                     int tileX = entry.getInt("tileX", 0, false);
                     int tileY = entry.getInt("tileY", 0, false);
+                    boolean isPrivate = entry.getBoolean("isPrivate", true, false);
                     if (settlementID != 0 && levelStr != null && !levelStr.isEmpty()) {
                         homestones.put(settlementID, new HomestoneRecord(
                                 settlementID,
                                 new LevelIdentifier(levelStr),
                                 tileX,
-                                tileY
+                                tileY,
+                                isPrivate
                         ));
                     }
                 } catch (Exception ignored) {
@@ -124,11 +130,24 @@ public class WaystoneNetworkWorldData extends WorldData {
         }
     }
 
-    public void registerHomestone(int settlementUniqueID, LevelIdentifier levelIdentifier, int tileX, int tileY) {
+    public void registerHomestone(int settlementUniqueID, LevelIdentifier levelIdentifier, int tileX, int tileY, boolean isPrivate) {
         if (settlementUniqueID == 0 || levelIdentifier == null) {
             return;
         }
-        homestones.put(settlementUniqueID, new HomestoneRecord(settlementUniqueID, levelIdentifier, tileX, tileY));
+        homestones.put(settlementUniqueID, new HomestoneRecord(settlementUniqueID, levelIdentifier, tileX, tileY, isPrivate));
+    }
+
+    public void registerHomestone(int settlementUniqueID, LevelIdentifier levelIdentifier, int tileX, int tileY) {
+        HomestoneRecord existing = homestones.get(settlementUniqueID);
+        boolean priv = existing != null ? existing.isPrivate : true;
+        registerHomestone(settlementUniqueID, levelIdentifier, tileX, tileY, priv);
+    }
+
+    public void updatePrivacy(int settlementUniqueID, boolean isPrivate) {
+        HomestoneRecord rec = homestones.get(settlementUniqueID);
+        if (rec != null) {
+            rec.isPrivate = isPrivate;
+        }
     }
 
     public void unregisterHomestone(int settlementUniqueID) {
@@ -140,8 +159,8 @@ public class WaystoneNetworkWorldData extends WorldData {
     }
 
     /**
-     * Scans currently loaded settlements to auto-discover Homestones that were placed
-     * before Waystone Rework was installed.
+     * Scans currently loaded settlements to auto-discover Homestones placed before the mod
+     * was installed and keep privacy flags up to date.
      */
     public void syncLoadedSettlements(Level level) {
         if (level == null || !level.isServer()) {
@@ -155,21 +174,45 @@ public class WaystoneNetworkWorldData extends WorldData {
             if (cached == null || cached.uniqueID == 0) {
                 return;
             }
+            NetworkSettlementData netData = settlementsData.getNetworkData(cached.uniqueID);
             ServerSettlementData serverData = settlementsData.getServerData(cached.uniqueID);
             if (serverData != null) {
                 Point hsTile = serverData.getHomestoneTile();
+                boolean isPrivate = netData != null ? netData.isPrivate() : true;
                 if (hsTile != null) {
-                    registerHomestone(cached.uniqueID, cached.levelIdentifier, hsTile.x, hsTile.y);
+                    registerHomestone(cached.uniqueID, cached.levelIdentifier, hsTile.x, hsTile.y, isPrivate);
                 } else {
                     homestones.remove(cached.uniqueID);
                 }
+            } else if (netData != null) {
+                updatePrivacy(cached.uniqueID, netData.isPrivate());
             }
         });
     }
 
+    private boolean canClientAccessHomestone(
+            SettlementsWorldData settlementsData,
+            HomestoneRecord record,
+            CachedSettlementData cached,
+            ServerClient client
+    ) {
+        NetworkSettlementData netData = settlementsData.getNetworkData(record.settlementUniqueID);
+        if (netData != null) {
+            record.isPrivate = netData.isPrivate();
+            return netData.doesClientHaveAccess(client);
+        }
+        // Unloaded settlement: if public (!isPrivate), allow anyone; if private, check owner/team
+        if (!record.isPrivate) {
+            return true;
+        }
+        return cached.hasAccess(client);
+    }
+
     /**
-     * Returns all accessible Homestones belonging to OTHER settlements (owned by the player
-     * or members of the same PlayerTeam), always using the live settlement name.
+     * Returns all accessible Homestones belonging to OTHER settlements:
+     * - Public settlements: visible to everyone
+     * - Private settlements: visible only to owner or members of the same PlayerTeam
+     * Always uses the live settlement name.
      */
     public List<HomestoneDestination> getAccessibleOtherHomestones(Level level, ServerClient client, int excludeSettlementID) {
         List<HomestoneDestination> result = new ArrayList<>();
@@ -187,6 +230,7 @@ public class WaystoneNetworkWorldData extends WorldData {
         while (it.hasNext()) {
             Map.Entry<Integer, HomestoneRecord> mapEntry = it.next();
             int settlementID = mapEntry.getKey();
+            HomestoneRecord record = mapEntry.getValue();
             CachedSettlementData cached = settlementsData.getCachedData(settlementID);
             if (cached == null) {
                 it.remove();
@@ -195,7 +239,7 @@ public class WaystoneNetworkWorldData extends WorldData {
             if (settlementID == excludeSettlementID) {
                 continue;
             }
-            if (!cached.hasAccess(client)) {
+            if (!canClientAccessHomestone(settlementsData, record, cached, client)) {
                 continue;
             }
             String liveName = cached.getName() != null ? cached.getName().translate() : ("Settlement #" + settlementID);
@@ -207,7 +251,7 @@ public class WaystoneNetworkWorldData extends WorldData {
     }
 
     /**
-     * Validates permissions and teleports the player safely to another settlement's Homestone.
+     * Validates permissions (public or owner/team) and teleports safely to another settlement's Homestone.
      */
     public void teleportToHomestone(Level sourceLevel, ServerClient client, int targetSettlementID) {
         if (sourceLevel == null || !sourceLevel.isServer() || client == null || client.playerMob == null) {
@@ -224,7 +268,7 @@ public class WaystoneNetworkWorldData extends WorldData {
             client.sendChatMessage(new LocalMessage("ui", "homestoneinvalid"));
             return;
         }
-        if (!cached.hasAccess(client)) {
+        if (!canClientAccessHomestone(settlementsData, record, cached, client)) {
             client.sendChatMessage(new LocalMessage("misc", "settlementnoaccess"));
             return;
         }
@@ -232,7 +276,6 @@ public class WaystoneNetworkWorldData extends WorldData {
         final LevelIdentifier targetLevelId = record.levelIdentifier;
         final int targetTileX = record.tileX;
         final int targetTileY = record.tileY;
-        final Server server = client.getServer();
 
         sourceLevel.entityManager.events.addHidden(new TeleportEvent(
                 client,
@@ -244,9 +287,18 @@ public class WaystoneNetworkWorldData extends WorldData {
                     if (targetLevel == null) {
                         return new TeleportResult(false, null);
                     }
-                    // Verify the Homestone still exists at destination (or check ServerSettlementData)
-                    ServerSettlementData targetSettlement = SettlementsWorldData.getSettlementsData(targetLevel)
-                            .getOrLoadServerData(targetSettlementID);
+                    SettlementsWorldData targetSettlements = SettlementsWorldData.getSettlementsData(targetLevel);
+                    ServerSettlementData targetSettlement = targetSettlements.getOrLoadServerData(targetSettlementID);
+                    NetworkSettlementData targetNet = targetSettlements.getNetworkData(targetSettlementID);
+                    if (targetNet != null && !targetNet.doesClientHaveAccess(client)) {
+                        WaystoneNetworkWorldData data = WaystoneNetworkWorldData.getData(targetLevel);
+                        if (data != null) {
+                            data.updatePrivacy(targetSettlementID, targetNet.isPrivate());
+                        }
+                        client.sendChatMessage(new LocalMessage("misc", "settlementnoaccess"));
+                        return new TeleportResult(false, null);
+                    }
+
                     int actualX = targetTileX;
                     int actualY = targetTileY;
                     if (targetSettlement != null && targetSettlement.getHomestoneTile() != null) {
