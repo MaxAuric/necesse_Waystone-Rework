@@ -52,20 +52,20 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila, se pr
   - [x] `/portalstyle <valheim|necesse>` (Admin) — alterna la variante activa para craftear sin romper portales existentes.
   - [x] `/portalmode <global|team|personal>` (Admin) — política de acceso en servidor.
   - [x] `/portal` (Usuario) — en modo `personal`, activa/desactiva si otros jugadores pueden usar sus portales.
-- [ ] **Prueba in-game:** Probar emparejamiento 1 a 1, 3.º duplicado, proximidad ≤ 4 bloques, caminar por Portal Valheim, botón de Globalstone, bloqueo en incursión/asentamiento y comandos.
+- [x] **Prueba in-game:** Probar emparejamiento 1 a 1, 3.º duplicado, proximidad ≤ 4 bloques, caminar por Portal Valheim, botón de Globalstone, bloqueo en incursión/asentamiento y comandos.
 
 ---
 
 ## Fase 5 — Libro de notas editable (estilo Minecraft)
 - [x] Implementar `NotebookContainer` y `NotebookContainerForm` abiertos con el sistema nativo de uso de objetos de Necesse (sin interferir con click derecho en puertas/cofres/tumbas/portales).
-- [x] Añadir campo de título (máx. 40 chars) y paginación multipágina (`FormTextBox`, máx. 15 páginas, ~600 chars/página) guardados en `GNDData` del `InventoryItem` con soporte UTF-8 (ES/EN/RU/ZH-CN).
+- [x] Añadir campo de título (máx. 20 chars) y paginación multipágina (`FormTextBox`, máx. 10 páginas, ~600 chars/página, formato enriquecido + modal `?`) guardados en `GNDData` del `InventoryItem` con soporte UTF-8 (ES/EN/RU/ZH-CN).
 - [x] Validación en servidor por ID único de libro para evitar sobrescribir slots si se mueve/tira el libro abierto.
-- [ ] **Prueba in-game:** Escribir nombres de portales en varias páginas, guardar, mover el libro a un cofre, dárselo a otro jugador y verificar que conserva todo tras reiniciar el mundo.
+- [x] **Prueba in-game:** Escribir nombres de portales en varias páginas, guardar, mover el libro a un cofre, dárselo a otro jugador y verificar que conserva todo tras reiniciar el mundo.
 
 ---
 
 ## Fase 6 — Pruebas Multijugador (LAN), Validación de 4 idiomas y Empaquetado `v1.0`
-- [ ] Probar en LAN (`Auth 1` + `Auth 2`): Homestones filtradas por equipo, `/portalmode` (`global`, `team`, `personal`), `/portalstyle` (`valheim`, `necesse`) y libros compartidos.
-- [ ] Validar todos los textos en **Español, Inglés, Ruso y Chino Simplificado**.
-- [ ] Optimizar `preview.png` (`512x512`, `< 1 MB`), actualizar versión a `1.0` y pulir `README.md`.
+- [ ] Probar en LAN (`Auth 1` + `Auth 2`): Homestones filtradas por equipo y público/privado, `/portalmode` (`global`, `team`, `personal`), `/portalstyle` (`valheim`, `necesse`), `/portal` y libros compartidos.
+- [x] Validar todos los textos en **Español, Inglés, Ruso y Chino Simplificado** (49/49 claves exactas en los 4 archivos).
+- [x] Optimizar `preview.png` (`512x512`, `< 1 MB`), actualizar versión a `1.0` y pulir `README.md`.
 - [ ] Compilar `WaystoneRework-1.4.0-1.0.jar`, crear tag `v1.0` en GitHub y preparar descripción BBCode para **Steam Workshop**.

@@ -41,8 +41,8 @@ public class NotebookContainerForm extends ContainerForm<NotebookContainer> {
     private static final int FORM_WIDTH = 490;
     private static final int FORM_HEIGHT = 468;
 
-    private static final int MODAL_W = 420;
-    private static final int MODAL_H = 344;
+    private static final int MODAL_W = 428;
+    private static final int MODAL_H = 374;
     private static final int MODAL_X = (FORM_WIDTH - MODAL_W) / 2;
     private static final int MODAL_Y = (FORM_HEIGHT - MODAL_H) / 2;
 
@@ -170,10 +170,10 @@ public class NotebookContainerForm extends ContainerForm<NotebookContainer> {
         ));
         closeBtn.onClicked(e -> client.closeContainer(true));
 
-        // Build modal mini-tutorial window (hidden by default)
+        // Build modal mini-tutorial window (hidden by default, high zIndex so it always draws on top)
         this.helpModal = buildHelpModal();
         this.helpModal.setHidden(true);
-        this.addComponent(this.helpModal);
+        this.addComponent(this.helpModal, 100);
 
         updatePageControls();
         this.onWindowResized(WindowManager.getWindow());

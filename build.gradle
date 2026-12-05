@@ -5,7 +5,7 @@ plugins {
 // Mod metadata
 project.ext.modID = "maxauric.waystonerework"
 project.ext.modName = "Waystone Rework"
-project.ext.modVersion = "0.1"
+project.ext.modVersion = "1.0"
 project.ext.gameVersion = "1.4.0"
 project.ext.modDescription = "Three tier teleportation rework for Necesse: local Waystones, inter settlement Homestones, Valheim portals or Necesse Globalstones, plus editable notebooks."
 project.ext.author = "MaxAuric"

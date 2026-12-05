@@ -104,12 +104,12 @@ public class NotebookRichText {
             }
             int w = Math.max(1, (int) Math.ceil(this.getDimensions().width));
             if (underline) {
-                // Snug right beneath the character baseline (avoids touching the next line)
-                int underlineY = (int) y + Math.max(8, this.fontSize - 2);
+                // In FairGlyph.draw, y is the bottom baseline of the line
+                int underlineY = (int) y - 1;
                 Renderer.initQuadDraw(w, 1).color(activeColor).draw((int) x, underlineY);
             }
             if (strike) {
-                int strikeY = (int) y + (this.fontSize / 2);
+                int strikeY = (int) y - (this.fontSize / 2) - 1;
                 Renderer.initQuadDraw(w, 1).color(activeColor).draw((int) x, strikeY);
             }
         }

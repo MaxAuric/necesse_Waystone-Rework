@@ -1,49 +1,50 @@
-# Waystone Rework (En desarrollo)
+# Waystone Rework (Necesse 1.4.0)
 
-Mod para **Necesse 1.4.0** que renueva el sistema de teletransporte en 3 niveles (**Waystones** locales, **Homestones** entre bases y **Portales Globales** emparejados por nombre al estilo *Valheim*), e incluye **Libros de notas** editables estilo *Minecraft* para anotar nombres de portales dentro del juego.
+**Waystone Rework** es un mod para **Necesse 1.4.0** (por **MaxAuric**) que renueva el sistema de teletransporte en **3 niveles complementarios** + un **Libro de notas editable estilo Minecraft**, con soporte nativo en **4 idiomas** (`Español`, `English`, `Русский`, `简体中文`).
 
-## Características planeadas
-- **Waystone (Local):** Mantiene el teletransporte rápido dentro de cada asentamiento.
-- **Homestone (Entre bases):** Permite teletransportarse directamente entre las Homestones de tus distintos asentamientos.
-- **Portal Global (estilo Valheim):** Nuevo portal que se enlaza automáticamente con otro que comparta el mismo nombre (no usable en incursiones ni para conectar dos portales dentro de la misma base).
-- **Libros de notas (estilo Minecraft):** Nuevo ítem editable multipágina para guardar nombres de portales y notas dentro del juego.
-- **Multi-idioma:** Soporte nativo para Español, Inglés, Ruso y Chino Simplificado.
+---
 
-## Documentación
-- Documento de diseño y refinamiento: [`IDEA_WAYSTONES.md`](IDEA_WAYSTONES.md)
+## Características Principales
 
-## Instalación
+### 1. Waystone (Teletransporte local dentro del asentamiento)
+- **Crafteable** en la Estación de trabajo demoníaca (`25 Piedras + 5 Hierro + 2 Oro`), manteniendo compra al Mago y recompensas nativas.
+- **Recuperable al picar:** devuelve su ítem al suelo.
+- **Mínimo 2 ranuras** disponibles desde el inicio (escalando nativamente tras progresión hasta 10).
+- **Nuevo mini-menú local:** click derecho abre un menú compacto con la **Homestone del asentamiento arriba** y el resto de **Waystones locales debajo** (*Waystone ↔ Waystone*).
 
-### Opción 1: Steam Workshop (Próximamente)
-1. Suscríbete a **Waystone Rework** en la Steam Workshop de Necesse.
-2. Abre el juego, entra al menú **Mods** y asegúrate de que esté activado.
+### 2. Homestone (Teletransporte entre asentamientos)
+- **Crafteable** en la Estación de trabajo demoníaca (`50 Piedras + 10 Hierro + 5 Oro`) y **recuperable al picar**.
+- **Máximo 1 Homestone por asentamiento**, heredando dinámicamente el nombre actual del asentamiento (límite limpio de 20 caracteres con contador `0/20`).
+- **Interfaz dividida verticalmente:**
+  - **Arriba:** Waystones locales (viaje, orden, renombrado con contador `0/20`).
+  - **Abajo:** Lista de Homestones de otros asentamientos del mundo (respeta asentamientos **Públicos** y **Privados** por dueño / `PlayerTeam`).
 
-### Opción 2: Instalación manual (`.jar`)
-1. Descarga el archivo `.jar` desde la sección **Releases** de este repositorio cuando esté publicado.
-2. Copia el archivo `.jar` dentro de la carpeta de mods de Necesse según tu sistema operativo:
-   - **Windows:** `%APPDATA%\Necesse\mods\` *(es decir, `C:\Users\<TuUsuario>\AppData\Roaming\Necesse\mods\`)*
-   - **macOS:** `~/Library/Application Support/Necesse/mods/`
-   - **Linux:** `~/.config/Necesse/mods/`
-3. Abre **Necesse**, entra al menú **Mods**, activa **Waystone Rework** y guarda los cambios.
+### 3. Red Global de Portales (Valheim Portal o Necesse Globalstone)
+- **Emparejamiento 1 a 1 exacto** (sensible a mayúsculas/minúsculas, alfanumérico `[A-Za-z0-9]`, máx. 20 caracteres; dos portales sin nombre también se conectan como en Valheim; un 3.º queda desconectado hasta renombrar o romper uno de los 2 primeros).
+- **Reactividad visual de 4 frames por proximidad (≤ 4 bloques)** cuando el portal está conectado.
+- **Bloqueado en Incursiones** y **sin conectar 2 portales dentro del mismo asentamiento**.
+- **Dos estilos elegibles por el admin (`/portalstyle`):**
+  - **Portal Rúnico (Valheim):** `4x1` (laterales sólidos, 2 bloques centrales transitables), `100 Piedras + 7 Amatistas` — caminas a través para teletransportarte (con cooldown anti-rebote).
+  - **Globalstone (Necesse):** pilar `2x1` alto, `100 Piedras + 10 Cobre + 10 Hierro + 10 Oro + 10 Demoníaco + 30 Cuarzo` — interfaz con botón **Teletransportar**.
 
-> **Multijugador:** Debe estar instalado tanto en el **servidor/host** como en todos los **clientes** que se conecten.
+### 4. Libro de notas editable (estilo Minecraft)
+- Crafteable con **1 Libro** en la Mesa de trabajo básica; se abre con **Click izquierdo** (sin interferir con click derecho en puertas, cofres, tumbas o portales).
+- **Título editable (20 chars)** y **10 páginas** (`600 chars/página`, UTF-8 completo) guardadas en el propio ítem (`GNDData`), conservándose en cofres y al compartirlo con otros jugadores.
+- **Formato enriquecido en vivo** con ventana modal de ayuda (`?`):
+  - 10 colores: `<color=red>texto</color>` (`red`, `blue`, `green`, `yellow`, `orange`, `purple`, `pink`, `cyan`, `gray`, `white`).
+  - Estilos y tamaños: `<b>negrita</b>`, `<i>cursiva</i>`, `<u>subrayado</u>`, `<s>tachado</s>`, `<h1>título</h1>`, `<h2>subtítulo</h2>`, `<big>grande</big>`, `<small>pequeño</small>`.
 
-## Compilación (solo para desarrolladores)
+---
 
-> **¿Solo quieres jugar con el mod?** No necesitas hacer nada de esta sección; sigue directamente los pasos de **Instalación** arriba.
+## Comandos
+- `/portalstyle <valheim|necesse>` *(Admin)* — Alterna la variante crafteable entre Portal Valheim y Globalstone sin romper portales existentes.
+- `/portalmode <global|team|personal>` *(Admin)* — Define la política de acceso en servidor.
+- `/portal` *(Usuario)* — En modo `personal`, activa o desactiva si otros jugadores pueden usar tus portales.
 
-Esta sección es únicamente para quienes quieran clonar o hacer un *fork* del repositorio para modificar el código, probar cambios, corregir algún error o actualizar el mod a una versión futura del juego.
+---
 
-### Requisitos
-- **Java Development Kit (JDK 17)** instalado (por ejemplo, Eclipse Temurin 17).
-- **Necesse `1.4.0`** instalado en Steam.
-
-### Comandos
-- **Generar el `.jar` del mod:**
-  ```powershell
-  .\gradlew.bat buildModJar
-  ```
-- **Probar el mod en modo desarrollo:**
-  ```powershell
-  .\gradlew.bat runDevClient
-  ```
+## Compilación
+```powershell
+.\gradlew.bat buildModJar
+```
+El JAR listo para instalar/subir se genera en `build/jar/WaystoneRework-1.4.0-1.0.jar`.
