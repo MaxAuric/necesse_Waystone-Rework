@@ -11,12 +11,12 @@ import necesse.gfx.forms.components.FormContentIconButton;
 import necesse.gfx.forms.components.FormInputSize;
 import necesse.gfx.forms.components.FormLabel;
 import necesse.gfx.forms.components.FormTextButton;
-import necesse.gfx.forms.components.FormTextInput;
 import necesse.gfx.forms.presets.containerComponent.ContainerForm;
 import necesse.gfx.gameFont.FontOptions;
 import necesse.gfx.ui.ButtonColor;
 import necesse.inventory.container.object.HomestoneUpdateEvent;
 import necesse.level.maps.levelData.settlementData.Waystone;
+import waystonerework.ui.CounterTextInput;
 import waystonerework.world.WaystoneNetworkWorldData;
 
 import java.awt.Rectangle;
@@ -100,8 +100,8 @@ public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomest
 
             if (this.renamingIndex == index) {
                 int inputW = boxInnerW - 76;
-                FormTextInput nameInput = this.waystonesBox.addComponent(
-                        new FormTextInput(4, y, FormInputSize.SIZE_24, inputW, 20)
+                CounterTextInput nameInput = this.waystonesBox.addComponent(
+                        new CounterTextInput(4, y, FormInputSize.SIZE_24, inputW, 20)
                 );
                 nameInput.setText(wsName.length() > 20 ? wsName.substring(0, 20) : wsName);
                 nameInput.setTyping(true);

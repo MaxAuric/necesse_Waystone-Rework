@@ -1,13 +1,24 @@
 package waystonerework.objects;
 
 import necesse.engine.gameLoop.tickManager.TickManager;
+import necesse.engine.localization.Localization;
+import necesse.engine.network.Packet;
+import necesse.engine.network.packet.PacketOpenContainer;
+import necesse.engine.network.server.ServerClient;
+import necesse.engine.registries.ContainerRegistry;
 import necesse.engine.registries.ObjectRegistry;
+import necesse.entity.mobs.Attacker;
 import necesse.entity.mobs.PlayerMob;
+import necesse.entity.objectEntity.ObjectEntity;
+import necesse.entity.pickup.ItemPickupEntity;
 import necesse.gfx.camera.GameCamera;
 import necesse.gfx.drawOptions.texture.TextureDrawOptions;
 import necesse.gfx.drawables.LevelSortedDrawable;
 import necesse.gfx.drawables.OrderableDrawables;
 import necesse.gfx.gameTexture.GameTexture;
+import necesse.gfx.gameTooltips.GameTooltipManager;
+import necesse.gfx.gameTooltips.StringTooltips;
+import necesse.gfx.gameTooltips.TooltipLocation;
 import necesse.inventory.item.Item;
 import necesse.inventory.item.toolItem.ToolType;
 import necesse.inventory.lootTable.LootTable;
@@ -17,17 +28,23 @@ import necesse.level.maps.Level;
 import necesse.level.maps.light.GameLight;
 import necesse.level.maps.multiTile.MultiTile;
 import necesse.level.maps.multiTile.StaticMultiTile;
+import waystonerework.WaystoneReworkMod;
+import waystonerework.containers.PortalMenuContainer;
 import waystonerework.items.CustomIconObjectItem;
+import waystonerework.world.WaystoneNetworkWorldData;
 
 import java.awt.Color;
+import java.awt.Point;
 import java.awt.Rectangle;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 2x1 multi-tile Necesse-style Globalstone pillar (~4 tiles tall visually, 64x128 per frame).
  * - Both base tiles have solid collision.
- * - Uses a 4-frame vertical spritesheet (64x512 -> 4 frames of 64x128).
- * - Mining either tile drops exactly 1 "globalstone" item on the ground.
+ * - 4-frame vertical spritesheet (64x512 -> 4 frames of 64x128) driven by proximity (<= 4 tiles) & link state.
+ * - Hovering at distance displays only the Globalstone name.
+ * - Right-clicking opens the naming UI + Teleport button (enabled when linked).
  */
 public class GlobalstoneObject extends GameObject {
 
@@ -73,11 +90,31 @@ public class GlobalstoneObject extends GameObject {
     }
 
     @Override
+    public String canPlace(Level level, int layerID, int x, int y, int rotation, boolean byPlayer, boolean ignoreOtherLayers) {
+        String err = super.canPlace(level, layerID, x, y, rotation, byPlayer, ignoreOtherLayers);
+        if (err != null) {
+            return err;
+        }
+        if (level != null && level.isIncursionLevel) {
+            return "incursionblocked";
+        }
+        return null;
+    }
+
+    @Override
     public Item generateNewObjectItem() {
         if (partIndex == 0) {
             return new CustomIconObjectItem(this, MASTER_ID);
         }
         return super.generateNewObjectItem();
+    }
+
+    @Override
+    public ObjectEntity getNewObjectEntity(Level level, int x, int y) {
+        if (partIndex == 0) {
+            return new GlobalPortalObjectEntity(level, x, y, true);
+        }
+        return null;
     }
 
     @Override
@@ -88,9 +125,68 @@ public class GlobalstoneObject extends GameObject {
         return new LootTable();
     }
 
+    @Override
+    public void onDestroyed(Level level, int layerID, int x, int y, Attacker attacker, ServerClient client, ArrayList<ItemPickupEntity> itemsDropped) {
+        if (partIndex == 0 && level != null && level.isServer()) {
+            WaystoneNetworkWorldData network = WaystoneNetworkWorldData.getData(level);
+            if (network != null) {
+                network.unregisterPortal(level, x, y);
+            }
+        }
+        super.onDestroyed(level, layerID, x, y, attacker, client, itemsDropped);
+    }
+
+    protected GlobalPortalObjectEntity getMasterEntity(Level level, int tileX, int tileY) {
+        if (level == null) {
+            return null;
+        }
+        Point masterPos = getMultiTile(0).getMasterTilePos(tileX, tileY).orElse(new Point(tileX - partIndex, tileY));
+        ObjectEntity oe = level.entityManager.getObjectEntity(masterPos.x, masterPos.y);
+        return (oe instanceof GlobalPortalObjectEntity) ? (GlobalPortalObjectEntity) oe : null;
+    }
+
+    @Override
+    public void onMouseHover(Level level, int x, int y, GameCamera camera, PlayerMob perspective, boolean debug) {
+        super.onMouseHover(level, x, y, camera, perspective, debug);
+        GlobalPortalObjectEntity oe = getMasterEntity(level, x, y);
+        if (oe != null && oe.getPortalName() != null && !oe.getPortalName().isEmpty()) {
+            GameTooltipManager.addTooltip(new StringTooltips(oe.getPortalName()), TooltipLocation.INTERACT_FOCUS);
+        }
+    }
+
+    @Override
+    public String getInteractTip(Level level, int x, int y, PlayerMob perspective, boolean debug) {
+        return Localization.translate("controls", "usetip");
+    }
+
+    @Override
+    public boolean canInteract(Level level, int x, int y, PlayerMob player) {
+        return true;
+    }
+
+    @Override
+    public void interact(Level level, int x, int y, PlayerMob player) {
+        if (level == null || !level.isServer() || player == null || !player.isServerClient()) {
+            return;
+        }
+        GlobalPortalObjectEntity masterOE = getMasterEntity(level, x, y);
+        if (masterOE == null) {
+            return;
+        }
+        masterOE.syncFromNetwork();
+        ServerClient client = player.getServerClient();
+        Packet content = PortalMenuContainer.getContainerContent(level, masterOE, client);
+        PacketOpenContainer packet = PacketOpenContainer.ObjectEntity(
+                WaystoneReworkMod.PORTAL_MENU_CONTAINER,
+                masterOE,
+                content
+        );
+        ContainerRegistry.openAndSendContainer(client, packet);
+    }
+
     protected int getAnimationFrame(Level level, int tileX, int tileY) {
-        // Phase 2: Base frame 0 (unlit runes). Phase 4 will drive frames 0..3 by proximity & link state.
-        return 0;
+        GlobalPortalObjectEntity oe = getMasterEntity(level, tileX, tileY);
+        return oe != null ? oe.getAnimFrame() : 0;
     }
 
     @Override

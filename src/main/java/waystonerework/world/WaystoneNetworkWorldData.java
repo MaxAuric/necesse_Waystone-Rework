@@ -1,6 +1,7 @@
 package waystonerework.world;
 
 import necesse.engine.localization.message.LocalMessage;
+import necesse.engine.network.server.Server;
 import necesse.engine.network.server.ServerClient;
 import necesse.engine.save.LoadData;
 import necesse.engine.save.SaveData;
@@ -10,6 +11,7 @@ import necesse.engine.world.WorldEntity;
 import necesse.engine.world.worldData.SettlementsWorldData;
 import necesse.engine.world.worldData.WorldData;
 import necesse.entity.levelEvent.TeleportEvent;
+import necesse.entity.objectEntity.ObjectEntity;
 import necesse.level.gameObject.GameObject;
 import necesse.level.gameObject.HomestoneObject;
 import necesse.level.maps.Level;
@@ -17,27 +19,47 @@ import necesse.level.maps.levelData.settlementData.CachedSettlementData;
 import necesse.level.maps.levelData.settlementData.NetworkSettlementData;
 import necesse.level.maps.levelData.settlementData.ServerSettlementData;
 import necesse.level.maps.levelData.settlementData.Waystone;
+import waystonerework.objects.GlobalPortalObjectEntity;
+import waystonerework.objects.GlobalstoneObject;
+import waystonerework.objects.ValheimPortalObject;
 
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Persistent WorldData for Waystone Rework:
- * - Tracks all Homestones across settlements (max 1 per settlement).
- * - Dynamically resolves live settlement names and respects Public vs Private settlements
- *   (Public: accessible to all players; Private: owner or same PlayerTeam only).
- * - Handles safe cross-level / cross-region teleportation with stale-entry cleanup.
+ * 1. Inter-settlement Homestones (max 1 per settlement, public/private aware).
+ * 2. Global Portal Network (Valheim Portals & Necesse Globalstones, exact 1-to-1 pairing,
+ *    Incursion & same-settlement blocking, global/team/personal permission modes).
+ * 3. World-level admin settings (/portalstyle, /portalmode) and per-player /portal sharing.
  */
 public class WaystoneNetworkWorldData extends WorldData {
 
     public static final String DATA_ID = "waystonereworknetwork";
+    public static final int MAX_PORTAL_NAME_LENGTH = 20;
+    public static final long PORTAL_COOLDOWN_MS = 2800L;
+
+    public static final String STYLE_VALHEIM = "valheim";
+    public static final String STYLE_NECESSE = "necesse";
+
+    public static final String MODE_GLOBAL = "global";
+    public static final String MODE_TEAM = "team";
+    public static final String MODE_PERSONAL = "personal";
 
     private final Map<Integer, HomestoneRecord> homestones = new HashMap<>();
+    private final Map<String, PortalRecord> portals = new HashMap<>();
+    private final Set<Long> personalPublicAuths = new HashSet<>();
+    private final Map<Long, Long> portalTeleportCooldowns = new HashMap<>();
+
+    private String portalStyle = STYLE_VALHEIM;
+    private String portalMode = MODE_GLOBAL;
 
     public static class HomestoneRecord {
         public final int settlementUniqueID;
@@ -65,6 +87,63 @@ public class WaystoneNetworkWorldData extends WorldData {
         }
     }
 
+    public static class PortalRecord {
+        public final String key;
+        public final LevelIdentifier levelIdentifier;
+        public final int tileX;
+        public final int tileY;
+        public final boolean isGlobalstone;
+        public final long ownerAuth;
+        public final String ownerName;
+        public final int teamID;
+        public String portalName;
+
+        public PortalRecord(
+                LevelIdentifier levelIdentifier,
+                int tileX,
+                int tileY,
+                boolean isGlobalstone,
+                long ownerAuth,
+                String ownerName,
+                int teamID,
+                String portalName
+        ) {
+            this.key = makePortalKey(levelIdentifier, tileX, tileY);
+            this.levelIdentifier = levelIdentifier;
+            this.tileX = tileX;
+            this.tileY = tileY;
+            this.isGlobalstone = isGlobalstone;
+            this.ownerAuth = ownerAuth;
+            this.ownerName = ownerName != null ? ownerName : "";
+            this.teamID = teamID;
+            this.portalName = sanitizePortalName(portalName);
+        }
+    }
+
+    public enum PortalLinkStatus {
+        UNNAMED,
+        UNPAIRED,
+        DUPLICATE_CONFLICT,
+        SAME_SETTLEMENT_BLOCKED,
+        INCURSION_BLOCKED,
+        LINKED
+    }
+
+    public static String makePortalKey(LevelIdentifier levelIdentifier, int tileX, int tileY) {
+        return levelIdentifier.stringID + ":" + tileX + ":" + tileY;
+    }
+
+    public static String sanitizePortalName(String name) {
+        if (name == null) {
+            return "";
+        }
+        String trimmed = name.trim();
+        if (trimmed.length() > MAX_PORTAL_NAME_LENGTH) {
+            trimmed = trimmed.substring(0, MAX_PORTAL_NAME_LENGTH).trim();
+        }
+        return trimmed;
+    }
+
     public static WaystoneNetworkWorldData getData(WorldEntity worldEntity) {
         if (worldEntity == null) {
             return null;
@@ -88,6 +167,10 @@ public class WaystoneNetworkWorldData extends WorldData {
     @Override
     public void addSaveData(SaveData save) {
         super.addSaveData(save);
+
+        save.addSafeString("portalStyle", portalStyle);
+        save.addSafeString("portalMode", portalMode);
+
         SaveData hsList = new SaveData("HOMESTONES");
         for (HomestoneRecord rec : homestones.values()) {
             SaveData entry = new SaveData("ENTRY");
@@ -99,11 +182,45 @@ public class WaystoneNetworkWorldData extends WorldData {
             hsList.addSaveData(entry);
         }
         save.addSaveData(hsList);
+
+        SaveData pList = new SaveData("PORTALS");
+        for (PortalRecord rec : portals.values()) {
+            SaveData entry = new SaveData("PORTAL");
+            entry.addSafeString("levelIdentifier", rec.levelIdentifier.stringID);
+            entry.addInt("tileX", rec.tileX);
+            entry.addInt("tileY", rec.tileY);
+            entry.addBoolean("isGlobalstone", rec.isGlobalstone);
+            entry.addLong("ownerAuth", rec.ownerAuth);
+            entry.addSafeString("ownerName", rec.ownerName);
+            entry.addInt("teamID", rec.teamID);
+            entry.addSafeString("portalName", rec.portalName);
+            pList.addSaveData(entry);
+        }
+        save.addSaveData(pList);
+
+        SaveData authList = new SaveData("PERSONAL_PUBLIC_AUTHS");
+        for (Long auth : personalPublicAuths) {
+            authList.addLong("auth", auth);
+        }
+        save.addSaveData(authList);
     }
 
     @Override
     public void applyLoadData(LoadData save) {
         super.applyLoadData(save);
+
+        String loadedStyle = save.getSafeString("portalStyle", STYLE_VALHEIM, false);
+        this.portalStyle = STYLE_NECESSE.equalsIgnoreCase(loadedStyle) ? STYLE_NECESSE : STYLE_VALHEIM;
+
+        String loadedMode = save.getSafeString("portalMode", MODE_GLOBAL, false);
+        if (MODE_TEAM.equalsIgnoreCase(loadedMode)) {
+            this.portalMode = MODE_TEAM;
+        } else if (MODE_PERSONAL.equalsIgnoreCase(loadedMode)) {
+            this.portalMode = MODE_PERSONAL;
+        } else {
+            this.portalMode = MODE_GLOBAL;
+        }
+
         homestones.clear();
         LoadData hsList = save.getFirstLoadDataByName("HOMESTONES");
         if (hsList != null) {
@@ -124,11 +241,97 @@ public class WaystoneNetworkWorldData extends WorldData {
                         ));
                     }
                 } catch (Exception ignored) {
-                    // Skip malformed entry safely
+                }
+            }
+        }
+
+        portals.clear();
+        LoadData pList = save.getFirstLoadDataByName("PORTALS");
+        if (pList != null) {
+            for (LoadData entry : pList.getLoadDataByName("PORTAL")) {
+                try {
+                    String levelStr = entry.getSafeString("levelIdentifier", null, false);
+                    int tileX = entry.getInt("tileX", 0, false);
+                    int tileY = entry.getInt("tileY", 0, false);
+                    boolean isGlobalstone = entry.getBoolean("isGlobalstone", false, false);
+                    long ownerAuth = entry.getLong("ownerAuth", -1L, false);
+                    String ownerName = entry.getSafeString("ownerName", "", false);
+                    int teamID = entry.getInt("teamID", -1, false);
+                    String portalName = entry.getSafeString("portalName", "", false);
+                    if (levelStr != null && !levelStr.isEmpty()) {
+                        PortalRecord rec = new PortalRecord(
+                                new LevelIdentifier(levelStr),
+                                tileX,
+                                tileY,
+                                isGlobalstone,
+                                ownerAuth,
+                                ownerName,
+                                teamID,
+                                portalName
+                        );
+                        portals.put(rec.key, rec);
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        personalPublicAuths.clear();
+        LoadData authList = save.getFirstLoadDataByName("PERSONAL_PUBLIC_AUTHS");
+        if (authList != null) {
+            for (LoadData item : authList.getLoadDataByName("auth")) {
+                try {
+                    personalPublicAuths.add(Long.parseLong(item.getData()));
+                } catch (Exception ignored) {
                 }
             }
         }
     }
+
+    // =========================================================================
+    // WORLD SETTINGS (/portalstyle, /portalmode, /portal)
+    // =========================================================================
+
+    public String getPortalStyle() {
+        return portalStyle;
+    }
+
+    public void setPortalStyle(String style) {
+        this.portalStyle = STYLE_NECESSE.equalsIgnoreCase(style) ? STYLE_NECESSE : STYLE_VALHEIM;
+    }
+
+    public String getPortalMode() {
+        return portalMode;
+    }
+
+    public void setPortalMode(String mode, Server server) {
+        if (MODE_TEAM.equalsIgnoreCase(mode)) {
+            this.portalMode = MODE_TEAM;
+        } else if (MODE_PERSONAL.equalsIgnoreCase(mode)) {
+            this.portalMode = MODE_PERSONAL;
+        } else {
+            this.portalMode = MODE_GLOBAL;
+        }
+        refreshAllLoadedPortals(server);
+    }
+
+    public boolean isPersonalPublic(long auth) {
+        return personalPublicAuths.contains(auth);
+    }
+
+    public boolean togglePersonalPublic(long auth) {
+        if (personalPublicAuths.contains(auth)) {
+            personalPublicAuths.remove(auth);
+            return false;
+        } else {
+            personalPublicAuths.add(auth);
+            return true;
+        }
+    }
+
+    // =========================================================================
+    // HOMESTONE NETWORK (PHASE 3)
+    // =========================================================================
 
     public void registerHomestone(int settlementUniqueID, LevelIdentifier levelIdentifier, int tileX, int tileY, boolean isPrivate) {
         if (settlementUniqueID == 0 || levelIdentifier == null) {
@@ -158,10 +361,6 @@ public class WaystoneNetworkWorldData extends WorldData {
         return homestones.get(settlementUniqueID);
     }
 
-    /**
-     * Scans currently loaded settlements to auto-discover Homestones placed before the mod
-     * was installed and keep privacy flags up to date.
-     */
     public void syncLoadedSettlements(Level level) {
         if (level == null || !level.isServer()) {
             return;
@@ -201,19 +400,12 @@ public class WaystoneNetworkWorldData extends WorldData {
             record.isPrivate = netData.isPrivate();
             return netData.doesClientHaveAccess(client);
         }
-        // Unloaded settlement: if public (!isPrivate), allow anyone; if private, check owner/team
         if (!record.isPrivate) {
             return true;
         }
         return cached.hasAccess(client);
     }
 
-    /**
-     * Returns all accessible Homestones belonging to OTHER settlements:
-     * - Public settlements: visible to everyone
-     * - Private settlements: visible only to owner or members of the same PlayerTeam
-     * Always uses the live settlement name.
-     */
     public List<HomestoneDestination> getAccessibleOtherHomestones(Level level, ServerClient client, int excludeSettlementID) {
         List<HomestoneDestination> result = new ArrayList<>();
         if (level == null || !level.isServer() || client == null) {
@@ -250,9 +442,6 @@ public class WaystoneNetworkWorldData extends WorldData {
         return result;
     }
 
-    /**
-     * Validates permissions (public or owner/team) and teleports safely to another settlement's Homestone.
-     */
     public void teleportToHomestone(Level sourceLevel, ServerClient client, int targetSettlementID) {
         if (sourceLevel == null || !sourceLevel.isServer() || client == null || client.playerMob == null) {
             return;
@@ -323,5 +512,274 @@ public class WaystoneNetworkWorldData extends WorldData {
                     return new TeleportResult(true, spawnPos);
                 }
         ));
+    }
+
+    // =========================================================================
+    // GLOBAL PORTAL NETWORK (PHASE 4: VALHEIM PORTAL + GLOBALSTONE)
+    // =========================================================================
+
+    public PortalRecord registerPortal(
+            Level level,
+            int tileX,
+            int tileY,
+            boolean isGlobalstone,
+            long ownerAuth,
+            String ownerName,
+            int teamID,
+            String portalName
+    ) {
+        if (level == null || !level.isServer()) {
+            return null;
+        }
+        PortalRecord rec = new PortalRecord(
+                level.getIdentifier(),
+                tileX,
+                tileY,
+                isGlobalstone,
+                ownerAuth,
+                ownerName,
+                teamID,
+                portalName
+        );
+        portals.put(rec.key, rec);
+        refreshAllLoadedPortals(level.getServer());
+        return rec;
+    }
+
+    public void unregisterPortal(Level level, int tileX, int tileY) {
+        if (level == null || !level.isServer()) {
+            return;
+        }
+        String key = makePortalKey(level.getIdentifier(), tileX, tileY);
+        if (portals.remove(key) != null) {
+            refreshAllLoadedPortals(level.getServer());
+        }
+    }
+
+    public PortalRecord getPortal(LevelIdentifier levelIdentifier, int tileX, int tileY) {
+        if (levelIdentifier == null) {
+            return null;
+        }
+        return portals.get(makePortalKey(levelIdentifier, tileX, tileY));
+    }
+
+    public void renamePortal(Level level, int tileX, int tileY, String newName) {
+        if (level == null || !level.isServer()) {
+            return;
+        }
+        PortalRecord rec = getPortal(level.getIdentifier(), tileX, tileY);
+        if (rec != null) {
+            rec.portalName = sanitizePortalName(newName);
+            refreshAllLoadedPortals(level.getServer());
+        }
+    }
+
+    public boolean canClientUsePortal(PortalRecord rec, ServerClient client) {
+        if (rec == null || client == null) {
+            return false;
+        }
+        if (MODE_GLOBAL.equals(portalMode)) {
+            return true;
+        }
+        if (MODE_TEAM.equals(portalMode)) {
+            if (rec.ownerAuth == client.authentication) {
+                return true;
+            }
+            return rec.teamID != -1 && client.isSameTeam(rec.teamID);
+        }
+        // MODE_PERSONAL
+        if (rec.ownerAuth == client.authentication) {
+            return true;
+        }
+        return personalPublicAuths.contains(rec.ownerAuth);
+    }
+
+    private boolean isSamePairingScope(PortalRecord a, PortalRecord b) {
+        if (MODE_TEAM.equals(portalMode)) {
+            if (a.teamID != -1 || b.teamID != -1) {
+                return a.teamID == b.teamID && a.teamID != -1;
+            }
+            return a.ownerAuth == b.ownerAuth;
+        }
+        return true;
+    }
+
+    public PortalLinkStatus getLinkStatus(Level level, PortalRecord self) {
+        if (self == null || self.portalName == null || self.portalName.isEmpty()) {
+            return PortalLinkStatus.UNNAMED;
+        }
+        if (level != null && level.isIncursionLevel) {
+            return PortalLinkStatus.INCURSION_BLOCKED;
+        }
+        String norm = self.portalName.toLowerCase();
+        List<PortalRecord> matches = new ArrayList<>();
+        for (PortalRecord rec : portals.values()) {
+            if (rec.portalName != null && rec.portalName.toLowerCase().equals(norm) && isSamePairingScope(self, rec)) {
+                matches.add(rec);
+            }
+        }
+        if (matches.size() < 2) {
+            return PortalLinkStatus.UNPAIRED;
+        }
+        if (matches.size() > 2) {
+            return PortalLinkStatus.DUPLICATE_CONFLICT;
+        }
+        PortalRecord partner = matches.get(0).key.equals(self.key) ? matches.get(1) : matches.get(0);
+
+        if (level != null) {
+            SettlementsWorldData settlementsData = SettlementsWorldData.getSettlementsData(level);
+            if (settlementsData != null) {
+                int settleA = settlementsData.getSettlementUniqueIDAtTile(self.levelIdentifier, self.tileX, self.tileY);
+                int settleB = settlementsData.getSettlementUniqueIDAtTile(partner.levelIdentifier, partner.tileX, partner.tileY);
+                if (settleA != 0 && settleA == settleB) {
+                    return PortalLinkStatus.SAME_SETTLEMENT_BLOCKED;
+                }
+            }
+        }
+        return PortalLinkStatus.LINKED;
+    }
+
+    public PortalRecord findPairedPartner(Level level, PortalRecord self) {
+        if (getLinkStatus(level, self) != PortalLinkStatus.LINKED) {
+            return null;
+        }
+        String norm = self.portalName.toLowerCase();
+        for (PortalRecord rec : portals.values()) {
+            if (!rec.key.equals(self.key)
+                    && rec.portalName != null
+                    && rec.portalName.toLowerCase().equals(norm)
+                    && isSamePairingScope(self, rec)) {
+                return rec;
+            }
+        }
+        return null;
+    }
+
+    public boolean isPlayerOnPortalCooldown(long auth) {
+        Long until = portalTeleportCooldowns.get(auth);
+        return until != null && System.currentTimeMillis() < until;
+    }
+
+    public void setPlayerPortalCooldown(long auth) {
+        portalTeleportCooldowns.put(auth, System.currentTimeMillis() + PORTAL_COOLDOWN_MS);
+    }
+
+    public boolean teleportThroughPortal(Level sourceLevel, ServerClient client, PortalRecord source, boolean isWalkThrough) {
+        if (sourceLevel == null || !sourceLevel.isServer() || client == null || client.playerMob == null || source == null) {
+            return false;
+        }
+        if (isWalkThrough && isPlayerOnPortalCooldown(client.authentication)) {
+            return false;
+        }
+        if (sourceLevel.isIncursionLevel) {
+            if (!isWalkThrough) {
+                client.sendChatMessage(new LocalMessage("waystonerework", "incursionblocked"));
+            }
+            return false;
+        }
+        if (!canClientUsePortal(source, client)) {
+            if (!isWalkThrough) {
+                client.sendChatMessage(new LocalMessage("waystonerework", "nopermission"));
+            } else {
+                setPlayerPortalCooldown(client.authentication);
+                client.sendChatMessage(new LocalMessage("waystonerework", "nopermission"));
+            }
+            return false;
+        }
+
+        PortalLinkStatus status = getLinkStatus(sourceLevel, source);
+        if (status != PortalLinkStatus.LINKED) {
+            if (!isWalkThrough) {
+                if (status == PortalLinkStatus.SAME_SETTLEMENT_BLOCKED) {
+                    client.sendChatMessage(new LocalMessage("waystonerework", "settlementlimit"));
+                } else {
+                    client.sendChatMessage(new LocalMessage("ui", "portalnotlinked"));
+                }
+            }
+            return false;
+        }
+
+        PortalRecord partner = findPairedPartner(sourceLevel, source);
+        if (partner == null) {
+            return false;
+        }
+
+        // Apply cooldown immediately to prevent double triggers during level load
+        setPlayerPortalCooldown(client.authentication);
+
+        final LevelIdentifier targetLevelId = partner.levelIdentifier;
+        final int targetTileX = partner.tileX;
+        final int targetTileY = partner.tileY;
+        final boolean targetIsGlobalstone = partner.isGlobalstone;
+
+        sourceLevel.entityManager.events.addHidden(new TeleportEvent(
+                client,
+                0,
+                targetLevelId,
+                0f,
+                null,
+                targetLevel -> {
+                    if (targetLevel == null || targetLevel.isIncursionLevel) {
+                        client.sendChatMessage(new LocalMessage("waystonerework", "incursionblocked"));
+                        return new TeleportResult(false, null);
+                    }
+                    GameObject obj = targetLevel.getObject(targetTileX, targetTileY);
+                    if (!(obj instanceof ValheimPortalObject) && !(obj instanceof GlobalstoneObject)) {
+                        WaystoneNetworkWorldData data = WaystoneNetworkWorldData.getData(targetLevel);
+                        if (data != null) {
+                            data.unregisterPortal(targetLevel, targetTileX, targetTileY);
+                        }
+                        client.sendChatMessage(new LocalMessage("ui", "portalnotlinked"));
+                        return new TeleportResult(false, null);
+                    }
+
+                    Point spawnPos;
+                    if (!targetIsGlobalstone) {
+                        // Valheim portal (4x1): try stepping cleanly in front of center (y+1), else center walkable tiles
+                        Point front = Waystone.findTeleportLocation(targetLevel, targetTileX + 1, targetTileY + 1, client.playerMob);
+                        if (front != null) {
+                            spawnPos = front;
+                        } else {
+                            spawnPos = new Point((targetTileX + 2) * 32, targetTileY * 32 + 16);
+                        }
+                    } else {
+                        spawnPos = Waystone.findTeleportLocation(targetLevel, targetTileX, targetTileY, client.playerMob);
+                        if (spawnPos == null) {
+                            spawnPos = new Point((targetTileX + 1) * 32, (targetTileY + 1) * 32 + 16);
+                        }
+                    }
+
+                    WaystoneNetworkWorldData data = WaystoneNetworkWorldData.getData(targetLevel);
+                    if (data != null) {
+                        data.setPlayerPortalCooldown(client.authentication);
+                    }
+                    client.closeContainer(true);
+                    return new TeleportResult(true, spawnPos);
+                }
+        ));
+        return true;
+    }
+
+    /**
+     * Syncs all loaded GlobalPortalObjectEntities across all loaded server levels so
+     * visual pairing/proximity state updates immediately when portals are renamed/placed/removed.
+     */
+    public void refreshAllLoadedPortals(Server server) {
+        if (server == null || server.world == null || server.world.levelManager == null) {
+            return;
+        }
+        for (Level loadedLevel : server.world.levelManager.getLoadedLevels()) {
+            if (loadedLevel == null) {
+                continue;
+            }
+            for (PortalRecord rec : portals.values()) {
+                if (rec.levelIdentifier.equals(loadedLevel.getIdentifier())) {
+                    ObjectEntity oe = loadedLevel.entityManager.getObjectEntity(rec.tileX, rec.tileY);
+                    if (oe instanceof GlobalPortalObjectEntity) {
+                        ((GlobalPortalObjectEntity) oe).syncFromNetwork();
+                    }
+                }
+            }
+        }
     }
 }

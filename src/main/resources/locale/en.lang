@@ -33,6 +33,20 @@ waystonenohomestone=This settlement has no Homestone placed.
 waystoneotherlocal=Other Local Waystones
 nootherwaystones=No other Waystones in this settlement.
 waystoneinvalid=That Waystone no longer exists.
+portalnotlinked=This portal is not connected to any destination.
+portalstatusunnamed=No name set (unpaired).
+portalstatusunpaired=Waiting for a matching portal...
+portalstatuslinked=Connected (1-to-1). Ready!
+portalstatusduplicate=Disconnected: 3 or more portals share this name!
+portalstatussamesettlement=Blocked: cannot link 2 portals in the same settlement.
+portalstatusincursion=Blocked: global portals do not work in Incursions.
+portalstatusnoperm=You do not have permission to use this portal.
+cmdportalstylecurrent=Current portal style: <style> (options: valheim, necesse).
+cmdportalstyleset=Global portal style set to: <style>.
+cmdportalmodecurrent=Current portal mode: <mode> (options: global, team, personal).
+cmdportalmodeset=Global portal access mode set to: <mode>.
+cmdportalpersonalon=Your portals are now PUBLIC to other players (server mode: <mode>).
+cmdportalpersonaloff=Your portals are now PRIVATE to you (server mode: <mode>).
 
 [misc]
 alreadyhashomestone=This settlement already has a Homestone.

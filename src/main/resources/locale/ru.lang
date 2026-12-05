@@ -33,6 +33,20 @@ waystonenohomestone=В этом поселении не установлен К�
 waystoneotherlocal=Другие местные путевые камни
 nootherwaystones=В этом поселении нет других путевых камней.
 waystoneinvalid=Этот путевой камень больше не существует.
+portalnotlinked=Этот портал ни с чем не связан.
+portalstatusunnamed=Название не задано (отключён).
+portalstatusunpaired=Ожидание парного портала...
+portalstatuslinked=Подключено (1 к 1). Готово!
+portalstatusduplicate=Отключено: 3 или более порталов с этим названием!
+portalstatussamesettlement=Заблокировано: нельзя связать 2 портала в одном поселении.
+portalstatusincursion=Заблокировано: глобальные порталы не работают во вторжениях.
+portalstatusnoperm=У вас нет прав для использования этого портала.
+cmdportalstylecurrent=Текущий стиль порталов: <style> (варианты: valheim, necesse).
+cmdportalstyleset=Стиль глобальных порталов установлен на: <style>.
+cmdportalmodecurrent=Текущий режим доступа: <mode> (варианты: global, team, personal).
+cmdportalmodeset=Режим доступа порталов установлен на: <mode>.
+cmdportalpersonalon=Ваши порталы теперь ОТКРЫТЫ для других игроков (режим сервера: <mode>).
+cmdportalpersonaloff=Ваши порталы теперь ПРИВАТНЫ только для вас (режим сервера: <mode>).
 
 [misc]
 alreadyhashomestone=В этом поселении уже есть Камень дома.

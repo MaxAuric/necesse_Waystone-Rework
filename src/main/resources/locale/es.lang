@@ -33,6 +33,20 @@ waystonenohomestone=Este asentamiento no tiene una Piedra de hogar colocada.
 waystoneotherlocal=Otras Piedras guía locales
 nootherwaystones=No hay otras Piedras guía en este asentamiento.
 waystoneinvalid=Esa Piedra guía ya no existe.
+portalnotlinked=Este portal no está conectado a ningún destino.
+portalstatusunnamed=Sin nombre asignado (desconectado).
+portalstatusunpaired=Esperando otro portal con el mismo nombre...
+portalstatuslinked=¡Conectado (1 a 1) y listo!
+portalstatusduplicate=Desconectado: hay 3 o más portales con este nombre.
+portalstatussamesettlement=Bloqueado: no se pueden conectar 2 portales en el mismo asentamiento.
+portalstatusincursion=Bloqueado: los portales globales no funcionan en Incursiones.
+portalstatusnoperm=No tienes permiso para usar este portal.
+cmdportalstylecurrent=Estilo de portal actual: <style> (opciones: valheim, necesse).
+cmdportalstyleset=Estilo de portal global cambiado a: <style>.
+cmdportalmodecurrent=Modo de acceso actual: <mode> (opciones: global, team, personal).
+cmdportalmodeset=Modo de acceso de portales cambiado a: <mode>.
+cmdportalpersonalon=Tus portales ahora son PÚBLICOS para otros jugadores (modo del servidor: <mode>).
+cmdportalpersonaloff=Tus portales ahora son PRIVADOS solo para ti (modo del servidor: <mode>).
 
 [misc]
 alreadyhashomestone=Este asentamiento ya tiene una Piedra de hogar.

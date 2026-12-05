@@ -36,22 +36,22 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila, se pr
 - [x] Implementar la nueva interfaz de **Waystone** (Opción B):
   - [x] **Primera opción arriba:** la Homestone del asentamiento.
   - [x] **Debajo:** el resto de Waystones locales del asentamiento para viajar *Waystone ↔ Waystone*.
-- [ ] **Prueba in-game:** Probar viaje entre 2 asentamientos por Homestone, renombrar asentamiento y comprobar actualización automática, y probar viaje *Waystone ↔ Waystone* dentro de una base.
+- [x] **Prueba in-game:** Probar viaje entre 2 asentamientos por Homestone, renombrar asentamiento y comprobar actualización automática, y probar viaje *Waystone ↔ Waystone* dentro de una base.
 
 ---
 
 ## Fase 4 — Red Global de Portales (Valheim + Globalstone), Proximidad y Comandos Admin/Usuario
-- [ ] Implementar registro global persistente de portales en `WorldData` guardando `ownerAuth`, `ownerName`, `teamID` y `portalName`.
-- [ ] Implementar emparejamiento **1 a 1 exacto** (un 3.º con el mismo nombre queda desconectado), bloqueo en **Incursiones** y bloqueo de conectar dos portales dentro del **mismo asentamiento**.
-- [ ] Implementar **reactividad visual de 4 frames por proximidad (≤ 4 bloques)** en **ambas variantes** cuando están conectadas (encendido al acercarse, apagado al alejarse).
-- [ ] Implementar viaje:
-  - [ ] **Portal Valheim:** caminar por los 2 bloques centrales cuando está encendido (con cooldown anti-rebote ~2.5 s) + click derecho abre cuadro simple de nombre.
-  - [ ] **Globalstone:** click derecho abre cuadro de nombre + botón **Teletransportar** habilitado/deshabilitado debajo.
-  - [ ] Tooltip a distancia mostrando únicamente el nombre del portal.
-- [ ] Implementar comandos:
-  - [ ] `/portalstyle <valheim|necesse>` (Admin) — alterna la variante activa para craftear sin romper portales existentes.
-  - [ ] `/portalmode <global|team|personal>` (Admin) — política de acceso en servidor.
-  - [ ] `/portal` (Usuario) — en modo `personal`, activa/desactiva si otros jugadores pueden usar sus portales.
+- [x] Implementar registro global persistente de portales en `WorldData` guardando `ownerAuth`, `ownerName`, `teamID` y `portalName`.
+- [x] Implementar emparejamiento **1 a 1 exacto** (un 3.º con el mismo nombre queda desconectado), bloqueo en **Incursiones** y bloqueo de conectar dos portales dentro del **mismo asentamiento**.
+- [x] Implementar **reactividad visual de 4 frames por proximidad (≤ 4 bloques)** en **ambas variantes** cuando están conectadas (encendido al acercarse, apagado al alejarse).
+- [x] Implementar viaje:
+  - [x] **Portal Valheim:** caminar por los 2 bloques centrales cuando está encendido (con cooldown anti-rebote ~2.5 s) + click derecho abre cuadro simple de nombre.
+  - [x] **Globalstone:** click derecho abre cuadro de nombre + botón **Teletransportar** habilitado/deshabilitado debajo.
+  - [x] Tooltip a distancia mostrando únicamente el nombre del portal.
+- [x] Implementar comandos:
+  - [x] `/portalstyle <valheim|necesse>` (Admin) — alterna la variante activa para craftear sin romper portales existentes.
+  - [x] `/portalmode <global|team|personal>` (Admin) — política de acceso en servidor.
+  - [x] `/portal` (Usuario) — en modo `personal`, activa/desactiva si otros jugadores pueden usar sus portales.
 - [ ] **Prueba in-game:** Probar emparejamiento 1 a 1, 3.º duplicado, proximidad ≤ 4 bloques, caminar por Portal Valheim, botón de Globalstone, bloqueo en incursión/asentamiento y comandos.
 
 ---
