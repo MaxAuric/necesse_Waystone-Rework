@@ -49,7 +49,9 @@ cmdportalpersonalon=Your portals are now PUBLIC to other players (server mode: <
 cmdportalpersonaloff=Your portals are now PRIVATE to you (server mode: <mode>).
 notebooksaved=Notebook saved!
 notebookmissing=Could not save: Notebook is no longer in your inventory.
-notebookformathelp=Formatting tags:\n<color=red|blue|green|yellow|orange|purple|pink|cyan|gray|white|default>\nStyles: <b>bold</b>, <i>italic</i>, <u>underline</u>, <s>strike</s>\nSizes: <h1>title</h1>, <h2>subtitle</h2>, <big>big</big>, <small>small</small>
+notebookformathelp=Formatting tags:\n<color=red>text</color> (red, blue, green, yellow, orange, purple, pink, cyan, gray, white)\nStyles: <b>bold</b>, <i>italic</i>, <u>underline</u>, <s>strike</s>\nSizes: <h1>title</h1>, <h2>subtitle</h2>, <big>big</big>, <small>small</small>
+notebookhelptitle=Formatting Guide
+notebookhelpcolors=Available colors (<color=name>...</color>):
 
 [itemtooltip]
 notebookusetip=Left-click to write and read notes.

@@ -2,7 +2,6 @@ package waystonerework.ui;
 
 import necesse.gfx.Renderer;
 import necesse.gfx.fairType.FairCharacterGlyph;
-import necesse.gfx.fairType.FairColorChangeGlyph;
 import necesse.gfx.fairType.FairGlyph;
 import necesse.gfx.fairType.TypeParsers;
 import necesse.gfx.fairType.parsers.TypeParser;
@@ -15,9 +14,9 @@ import java.util.regex.Pattern;
 
 /**
  * Live rich-text parsers for the Notebook FormTextBox:
- * - Persistent Valheim-style color tags: <color=yellow>, <color = RED>, <color=default>
- *   (case-insensitive, flexible whitespace around '=', 10 high-contrast ink colors on parchment).
- * - Inline style tags: <b>...</b>, <i>...</i>, <u>...</u>, <s>...</s>,
+ * - Open/close color tags: <color=red>text</color> (case-insensitive, flexible whitespace around '=',
+ *   10 high-contrast ink colors on parchment).
+ * - Inline style & size tags: <b>...</b>, <i>...</i>, <u>...</u>, <s>...</s>,
  *   <h1>...</h1>, <h2>...</h2>, <big>...</big>, <small>...</small>.
  */
 public class NotebookRichText {
@@ -27,8 +26,6 @@ public class NotebookRichText {
     private static final Map<String, Color> COLOR_MAP = new HashMap<>();
 
     static {
-        COLOR_MAP.put("default", DEFAULT_INK);
-        COLOR_MAP.put("black", DEFAULT_INK);
         COLOR_MAP.put("red", new Color(178, 24, 32));
         COLOR_MAP.put("blue", new Color(24, 72, 196));
         COLOR_MAP.put("green", new Color(20, 122, 54));
@@ -41,10 +38,13 @@ public class NotebookRichText {
         COLOR_MAP.put("teal", new Color(12, 118, 128));
         COLOR_MAP.put("gray", new Color(92, 88, 84));
         COLOR_MAP.put("grey", new Color(92, 88, 84));
-        COLOR_MAP.put("white", new Color(248, 246, 240));
+        COLOR_MAP.put("white", new Color(252, 250, 245));
     }
 
-    private static final Pattern COLOR_TAG_PATTERN = Pattern.compile("<\\s*color\\s*=\\s*([a-zA-Z]+)\\s*>", Pattern.CASE_INSENSITIVE);
+    private static final Pattern COLOR_SPAN_PATTERN = Pattern.compile(
+            "<\\s*color\\s*=\\s*([a-zA-Z]+)\\s*>([^<]+)</\\s*color\\s*>",
+            Pattern.CASE_INSENSITIVE
+    );
     private static final Pattern H1_PATTERN = Pattern.compile("<h1>([^<]+)</h1>", Pattern.CASE_INSENSITIVE);
     private static final Pattern H2_PATTERN = Pattern.compile("<h2>([^<]+)</h2>", Pattern.CASE_INSENSITIVE);
     private static final Pattern BIG_PATTERN = Pattern.compile("<big>([^<]+)</big>", Pattern.CASE_INSENSITIVE);
@@ -59,6 +59,8 @@ public class NotebookRichText {
      * so saving and reloading the book keeps all formatting tags intact.
      */
     public static class StyledBookGlyph extends FairCharacterGlyph {
+        private final int fontSize;
+        private final Color explicitColor;
         private final boolean bold;
         private final boolean italic;
         private final boolean underline;
@@ -67,6 +69,8 @@ public class NotebookRichText {
 
         public StyledBookGlyph(
                 FontOptions fontOptions,
+                int fontSize,
+                Color explicitColor,
                 char character,
                 boolean bold,
                 boolean italic,
@@ -75,6 +79,8 @@ public class NotebookRichText {
                 String customParseString
         ) {
             super(fontOptions, character);
+            this.fontSize = fontSize;
+            this.explicitColor = explicitColor;
             this.bold = bold;
             this.italic = italic;
             this.underline = underline;
@@ -84,9 +90,11 @@ public class NotebookRichText {
 
         @Override
         public void draw(float x, float y, Color defaultColor) {
-            Color activeColor = defaultColor != null ? defaultColor : DEFAULT_INK;
+            Color activeColor = this.explicitColor != null
+                    ? this.explicitColor
+                    : (defaultColor != null ? defaultColor : DEFAULT_INK);
+
             if (italic) {
-                // Subtle italic shift & warm ink emphasis on bitmap pixel font
                 super.draw(x + 1, y, activeColor);
             } else {
                 super.draw(x, y, activeColor);
@@ -95,12 +103,14 @@ public class NotebookRichText {
                 super.draw(x + 1, y, activeColor);
             }
             int w = Math.max(1, (int) Math.ceil(this.getDimensions().width));
-            int h = Math.max(1, (int) Math.ceil(this.getDimensions().height));
             if (underline) {
-                Renderer.initQuadDraw(w, 1).color(activeColor).draw((int) x, (int) y + h - 2);
+                // Snug right beneath the character baseline (avoids touching the next line)
+                int underlineY = (int) y + Math.max(8, this.fontSize - 2);
+                Renderer.initQuadDraw(w, 1).color(activeColor).draw((int) x, underlineY);
             }
             if (strike) {
-                Renderer.initQuadDraw(w, 1).color(activeColor).draw((int) x, (int) y + h / 2);
+                int strikeY = (int) y + (this.fontSize / 2);
+                Renderer.initQuadDraw(w, 1).color(activeColor).draw((int) x, strikeY);
             }
         }
 
@@ -115,12 +125,20 @@ public class NotebookRichText {
             String closeTag,
             String innerText,
             int fontSize,
+            Color explicitColor,
+            boolean outline,
             boolean bold,
             boolean italic,
             boolean underline,
             boolean strike
     ) {
         FontOptions opts = new FontOptions(fontSize);
+        if (explicitColor != null) {
+            opts = opts.color(explicitColor);
+        }
+        if (outline) {
+            opts = opts.outline();
+        }
         int len = innerText.length();
         FairGlyph[] glyphs = new FairGlyph[len];
         for (int i = 0; i < len; i++) {
@@ -135,47 +153,59 @@ public class NotebookRichText {
             } else {
                 parseStr = String.valueOf(c);
             }
-            glyphs[i] = new StyledBookGlyph(opts, c, bold, italic, underline, strike, parseStr);
+            glyphs[i] = new StyledBookGlyph(opts, fontSize, explicitColor, c, bold, italic, underline, strike, parseStr);
         }
         return glyphs;
     }
 
     public static TypeParser<?>[] getParsers(int baseFontSize) {
         return new TypeParser<?>[] {
-                // 1. Persistent <color=name> (case-insensitive, flexible spacing around '=')
-                TypeParsers.replaceParserRegex(COLOR_TAG_PATTERN, result -> {
+                // 1. Open/close <color=name>text</color> (case-insensitive, flexible whitespace around '=')
+                TypeParsers.replaceParserRegex(COLOR_SPAN_PATTERN, result -> {
                     String colorName = result.matcher.group(1).toLowerCase();
                     Color col = COLOR_MAP.get(colorName);
                     if (col == null) {
-                        return null; // Unknown color name: leave raw text untouched
+                        return null;
                     }
-                    String rawTag = result.matcher.group(0);
-                    return new FairGlyph[] { new FairColorChangeGlyph(rawTag, () -> col) };
+                    String inner = result.matcher.group(2);
+                    boolean needsOutline = "white".equals(colorName);
+                    return buildStyledGlyphs(
+                            "<color=" + colorName + ">",
+                            "</color>",
+                            inner,
+                            baseFontSize,
+                            col,
+                            needsOutline,
+                            false,
+                            false,
+                            false,
+                            false
+                    );
                 }),
                 // 2. Title <h1>...</h1>
                 TypeParsers.replaceParserRegex(H1_PATTERN, r ->
-                        buildStyledGlyphs("<h1>", "</h1>", r.matcher.group(1), 22, true, false, false, false)),
+                        buildStyledGlyphs("<h1>", "</h1>", r.matcher.group(1), 22, null, false, true, false, false, false)),
                 // 3. Subtitle <h2>...</h2>
                 TypeParsers.replaceParserRegex(H2_PATTERN, r ->
-                        buildStyledGlyphs("<h2>", "</h2>", r.matcher.group(1), 18, true, false, false, false)),
+                        buildStyledGlyphs("<h2>", "</h2>", r.matcher.group(1), 18, null, false, true, false, false, false)),
                 // 4. Bigger text <big>...</big>
                 TypeParsers.replaceParserRegex(BIG_PATTERN, r ->
-                        buildStyledGlyphs("<big>", "</big>", r.matcher.group(1), 19, false, false, false, false)),
+                        buildStyledGlyphs("<big>", "</big>", r.matcher.group(1), 19, null, false, false, false, false, false)),
                 // 5. Smaller text <small>...</small>
                 TypeParsers.replaceParserRegex(SMALL_PATTERN, r ->
-                        buildStyledGlyphs("<small>", "</small>", r.matcher.group(1), 12, false, false, false, false)),
+                        buildStyledGlyphs("<small>", "</small>", r.matcher.group(1), 12, null, false, false, false, false, false)),
                 // 6. Bold <b>...</b>
                 TypeParsers.replaceParserRegex(BOLD_PATTERN, r ->
-                        buildStyledGlyphs("<b>", "</b>", r.matcher.group(1), baseFontSize, true, false, false, false)),
+                        buildStyledGlyphs("<b>", "</b>", r.matcher.group(1), baseFontSize, null, false, true, false, false, false)),
                 // 7. Italic <i>...</i>
                 TypeParsers.replaceParserRegex(ITALIC_PATTERN, r ->
-                        buildStyledGlyphs("<i>", "</i>", r.matcher.group(1), baseFontSize, false, true, false, false)),
+                        buildStyledGlyphs("<i>", "</i>", r.matcher.group(1), baseFontSize, null, false, false, true, false, false)),
                 // 8. Underline <u>...</u>
                 TypeParsers.replaceParserRegex(UNDERLINE_PATTERN, r ->
-                        buildStyledGlyphs("<u>", "</u>", r.matcher.group(1), baseFontSize, false, false, true, false)),
+                        buildStyledGlyphs("<u>", "</u>", r.matcher.group(1), baseFontSize, null, false, false, false, true, false)),
                 // 9. Strikethrough <s>...</s>
                 TypeParsers.replaceParserRegex(STRIKE_PATTERN, r ->
-                        buildStyledGlyphs("<s>", "</s>", r.matcher.group(1), baseFontSize, false, false, false, true))
+                        buildStyledGlyphs("<s>", "</s>", r.matcher.group(1), baseFontSize, null, false, false, false, false, true))
         };
     }
 }

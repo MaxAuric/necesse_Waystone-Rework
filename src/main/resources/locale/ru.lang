@@ -49,7 +49,9 @@ cmdportalpersonalon=Ваши порталы теперь ОТКРЫТЫ для �
 cmdportalpersonaloff=Ваши порталы теперь ПРИВАТНЫ только для вас (режим сервера: <mode>).
 notebooksaved=Записная книжка сохранена!
 notebookmissing=Не удалось сохранить: записной книжки больше нет в инвентаре.
-notebookformathelp=Теги форматирования:\n<color=red|blue|green|yellow|orange|purple|pink|cyan|gray|white|default>\nСтили: <b>жирный</b>, <i>курсив</i>, <u>подчёрк.</u>, <s>зачёрк.</s>\nРазмер: <h1>заголовок</h1>, <h2>подзаголовок</h2>, <big>крупный</big>, <small>мелкий</small>
+notebookformathelp=Теги форматирования:\n<color=red>текст</color> (red, blue, green, yellow, orange, purple, pink, cyan, gray, white)\nСтили: <b>жирный</b>, <i>курсив</i>, <u>подчёрк.</u>, <s>зачёрк.</s>\nРазмер: <h1>заголовок</h1>, <h2>подзаголовок</h2>, <big>крупный</big>, <small>мелкий</small>
+notebookhelptitle=Справка по форматированию
+notebookhelpcolors=Доступные цвета (<color=имя>...</color>):
 
 [itemtooltip]
 notebookusetip=ЛКМ — открыть и редактировать заметки.
