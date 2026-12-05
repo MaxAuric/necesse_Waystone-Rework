@@ -117,7 +117,8 @@ public class GlobalPortalObjectEntity extends ObjectEntity {
         if (rec == null) {
             return;
         }
-        boolean pairedNow = (network.getLinkStatus(this.getLevel(), rec) == WaystoneNetworkWorldData.PortalLinkStatus.LINKED);
+        boolean pairedNow = !rec.portalName.isEmpty()
+                && (network.getLinkStatus(this.getLevel(), rec) == WaystoneNetworkWorldData.PortalLinkStatus.LINKED);
         boolean changed = !rec.portalName.equals(this.portalName) || pairedNow != this.isPaired;
         this.portalName = rec.portalName;
         this.isPaired = pairedNow;

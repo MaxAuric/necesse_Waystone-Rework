@@ -57,9 +57,9 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila, se pr
 ---
 
 ## Fase 5 — Libro de notas editable (estilo Minecraft)
-- [ ] Implementar `NotebookContainer` y `NotebookContainerForm` abiertos con el sistema nativo de uso de objetos de Necesse (sin interferir con click derecho en puertas/cofres/tumbas/portales).
-- [ ] Añadir campo de título (máx. 40 chars) y paginación multipágina (`FormTextBox`, máx. 15 páginas, ~600 chars/página) guardados en `GNDData` del `InventoryItem` con soporte UTF-8 (ES/EN/RU/ZH-CN).
-- [ ] Validación en servidor por ID único de libro para evitar sobrescribir slots si se mueve/tira el libro abierto.
+- [x] Implementar `NotebookContainer` y `NotebookContainerForm` abiertos con el sistema nativo de uso de objetos de Necesse (sin interferir con click derecho en puertas/cofres/tumbas/portales).
+- [x] Añadir campo de título (máx. 40 chars) y paginación multipágina (`FormTextBox`, máx. 15 páginas, ~600 chars/página) guardados en `GNDData` del `InventoryItem` con soporte UTF-8 (ES/EN/RU/ZH-CN).
+- [x] Validación en servidor por ID único de libro para evitar sobrescribir slots si se mueve/tira el libro abierto.
 - [ ] **Prueba in-game:** Escribir nombres de portales en varias páginas, guardar, mover el libro a un cofre, dárselo a otro jugador y verificar que conserva todo tras reiniciar el mundo.
 
 ---

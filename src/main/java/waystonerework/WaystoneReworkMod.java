@@ -9,6 +9,8 @@ import necesse.engine.registries.WorldDataRegistry;
 import waystonerework.commands.PortalModeCommand;
 import waystonerework.commands.PortalPersonalCommand;
 import waystonerework.commands.PortalStyleCommand;
+import waystonerework.containers.NotebookContainer;
+import waystonerework.containers.NotebookContainerForm;
 import waystonerework.containers.PortalMenuContainer;
 import waystonerework.containers.PortalMenuContainerForm;
 import waystonerework.containers.ReworkedHomestoneContainer;
@@ -27,6 +29,7 @@ public class WaystoneReworkMod {
     public static int REWORKED_HOMESTONE_CONTAINER;
     public static int WAYSTONE_MENU_CONTAINER;
     public static int PORTAL_MENU_CONTAINER;
+    public static int NOTEBOOK_CONTAINER;
 
     // Client-side mirror of /portalstyle (synced from server via PacketPortalStyle)
     public static volatile String clientPortalStyle = WaystoneNetworkWorldData.STYLE_VALHEIM;
@@ -65,6 +68,13 @@ public class WaystoneReworkMod {
                         new PortalMenuContainerForm(client, new PortalMenuContainer(client.getClient(), uniqueSeed, oe, content)),
                 (client, uniqueSeed, oe, content, serverObject) ->
                         new PortalMenuContainer(client, uniqueSeed, oe, content)
+        );
+
+        NOTEBOOK_CONTAINER = ContainerRegistry.registerContainer(
+                (client, uniqueSeed, content) ->
+                        new NotebookContainerForm(client, new NotebookContainer(client.getClient(), uniqueSeed, content)),
+                (client, uniqueSeed, content, serverObject) ->
+                        new NotebookContainer(client, uniqueSeed, content)
         );
     }
 

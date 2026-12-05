@@ -60,6 +60,7 @@ public class WaystoneNetworkWorldData extends WorldData {
 
     private String portalStyle = STYLE_VALHEIM;
     private String portalMode = MODE_GLOBAL;
+    private long nextNamedSequence = 0L;
 
     public static class HomestoneRecord {
         public final int settlementUniqueID;
@@ -97,6 +98,7 @@ public class WaystoneNetworkWorldData extends WorldData {
         public final String ownerName;
         public final int teamID;
         public String portalName;
+        public long namedSequence;
 
         public PortalRecord(
                 LevelIdentifier levelIdentifier,
@@ -106,7 +108,8 @@ public class WaystoneNetworkWorldData extends WorldData {
                 long ownerAuth,
                 String ownerName,
                 int teamID,
-                String portalName
+                String portalName,
+                long namedSequence
         ) {
             this.key = makePortalKey(levelIdentifier, tileX, tileY);
             this.levelIdentifier = levelIdentifier;
@@ -117,6 +120,7 @@ public class WaystoneNetworkWorldData extends WorldData {
             this.ownerName = ownerName != null ? ownerName : "";
             this.teamID = teamID;
             this.portalName = sanitizePortalName(portalName);
+            this.namedSequence = namedSequence;
         }
     }
 
@@ -137,11 +141,12 @@ public class WaystoneNetworkWorldData extends WorldData {
         if (name == null) {
             return "";
         }
-        String trimmed = name.trim();
-        if (trimmed.length() > MAX_PORTAL_NAME_LENGTH) {
-            trimmed = trimmed.substring(0, MAX_PORTAL_NAME_LENGTH).trim();
+        // Strictly alphanumeric [A-Za-z0-9] only, case-sensitive, max 20 chars
+        String cleaned = name.replaceAll("[^a-zA-Z0-9]", "");
+        if (cleaned.length() > MAX_PORTAL_NAME_LENGTH) {
+            cleaned = cleaned.substring(0, MAX_PORTAL_NAME_LENGTH);
         }
-        return trimmed;
+        return cleaned;
     }
 
     public static WaystoneNetworkWorldData getData(WorldEntity worldEntity) {
@@ -170,6 +175,7 @@ public class WaystoneNetworkWorldData extends WorldData {
 
         save.addSafeString("portalStyle", portalStyle);
         save.addSafeString("portalMode", portalMode);
+        save.addLong("nextNamedSequence", nextNamedSequence);
 
         SaveData hsList = new SaveData("HOMESTONES");
         for (HomestoneRecord rec : homestones.values()) {
@@ -194,6 +200,7 @@ public class WaystoneNetworkWorldData extends WorldData {
             entry.addSafeString("ownerName", rec.ownerName);
             entry.addInt("teamID", rec.teamID);
             entry.addSafeString("portalName", rec.portalName);
+            entry.addLong("namedSequence", rec.namedSequence);
             pList.addSaveData(entry);
         }
         save.addSaveData(pList);
@@ -220,6 +227,8 @@ public class WaystoneNetworkWorldData extends WorldData {
         } else {
             this.portalMode = MODE_GLOBAL;
         }
+
+        this.nextNamedSequence = save.getLong("nextNamedSequence", 0L, false);
 
         homestones.clear();
         LoadData hsList = save.getFirstLoadDataByName("HOMESTONES");
@@ -258,6 +267,10 @@ public class WaystoneNetworkWorldData extends WorldData {
                     String ownerName = entry.getSafeString("ownerName", "", false);
                     int teamID = entry.getInt("teamID", -1, false);
                     String portalName = entry.getSafeString("portalName", "", false);
+                    long namedSeq = entry.getLong("namedSequence", 0L, false);
+                    if (namedSeq > this.nextNamedSequence) {
+                        this.nextNamedSequence = namedSeq;
+                    }
                     if (levelStr != null && !levelStr.isEmpty()) {
                         PortalRecord rec = new PortalRecord(
                                 new LevelIdentifier(levelStr),
@@ -267,7 +280,8 @@ public class WaystoneNetworkWorldData extends WorldData {
                                 ownerAuth,
                                 ownerName,
                                 teamID,
-                                portalName
+                                portalName,
+                                namedSeq
                         );
                         portals.put(rec.key, rec);
                     }
@@ -495,6 +509,8 @@ public class WaystoneNetworkWorldData extends WorldData {
                         actualX = p.x;
                         actualY = p.y;
                     }
+                    // CRITICAL: Ensure distant/unloaded region is loaded before reading getObject!
+                    targetLevel.regionManager.ensureTileIsLoaded(actualX, actualY);
                     GameObject obj = targetLevel.getObject(actualX, actualY);
                     if (!(obj instanceof HomestoneObject)) {
                         WaystoneNetworkWorldData data = WaystoneNetworkWorldData.getData(targetLevel);
@@ -531,6 +547,8 @@ public class WaystoneNetworkWorldData extends WorldData {
         if (level == null || !level.isServer()) {
             return null;
         }
+        String sanitized = sanitizePortalName(portalName);
+        long seq = sanitized.isEmpty() ? 0L : ++this.nextNamedSequence;
         PortalRecord rec = new PortalRecord(
                 level.getIdentifier(),
                 tileX,
@@ -539,7 +557,8 @@ public class WaystoneNetworkWorldData extends WorldData {
                 ownerAuth,
                 ownerName,
                 teamID,
-                portalName
+                sanitized,
+                seq
         );
         portals.put(rec.key, rec);
         refreshAllLoadedPortals(level.getServer());
@@ -569,7 +588,11 @@ public class WaystoneNetworkWorldData extends WorldData {
         }
         PortalRecord rec = getPortal(level.getIdentifier(), tileX, tileY);
         if (rec != null) {
-            rec.portalName = sanitizePortalName(newName);
+            String sanitized = sanitizePortalName(newName);
+            if (!sanitized.equals(rec.portalName)) {
+                rec.portalName = sanitized;
+                rec.namedSequence = sanitized.isEmpty() ? 0L : ++this.nextNamedSequence;
+            }
             refreshAllLoadedPortals(level.getServer());
         }
     }
@@ -604,6 +627,25 @@ public class WaystoneNetworkWorldData extends WorldData {
         return true;
     }
 
+    private List<PortalRecord> getSortedMatchingPortals(PortalRecord self) {
+        List<PortalRecord> matches = new ArrayList<>();
+        if (self == null || self.portalName == null || self.portalName.isEmpty()) {
+            return matches;
+        }
+        // Strict case-sensitive match ("b" != "B")
+        for (PortalRecord rec : portals.values()) {
+            if (rec.portalName != null
+                    && !rec.portalName.isEmpty()
+                    && rec.portalName.equals(self.portalName)
+                    && isSamePairingScope(self, rec)) {
+                matches.add(rec);
+            }
+        }
+        // First 2 named portals win the 1-to-1 pair; 3rd+ stay disconnected until one of the first 2 is broken/renamed
+        matches.sort(Comparator.comparingLong((PortalRecord r) -> r.namedSequence).thenComparing(r -> r.key));
+        return matches;
+    }
+
     public PortalLinkStatus getLinkStatus(Level level, PortalRecord self) {
         if (self == null || self.portalName == null || self.portalName.isEmpty()) {
             return PortalLinkStatus.UNNAMED;
@@ -614,21 +656,18 @@ public class WaystoneNetworkWorldData extends WorldData {
         if (level != null && level.isServer()) {
             pruneGhostPortalsInLoadedLevels(level.getServer());
         }
-        String norm = self.portalName.toLowerCase();
-        List<PortalRecord> matches = new ArrayList<>();
-        for (PortalRecord rec : portals.values()) {
-            if (rec.portalName != null && rec.portalName.toLowerCase().equals(norm) && isSamePairingScope(self, rec)) {
-                matches.add(rec);
-            }
-        }
+        List<PortalRecord> matches = getSortedMatchingPortals(self);
         if (matches.size() < 2) {
             return PortalLinkStatus.UNPAIRED;
         }
-        if (matches.size() > 2) {
+
+        PortalRecord first = matches.get(0);
+        PortalRecord second = matches.get(1);
+        if (!self.key.equals(first.key) && !self.key.equals(second.key)) {
             return PortalLinkStatus.DUPLICATE_CONFLICT;
         }
-        PortalRecord partner = matches.get(0).key.equals(self.key) ? matches.get(1) : matches.get(0);
 
+        PortalRecord partner = self.key.equals(first.key) ? second : first;
         if (level != null) {
             SettlementsWorldData settlementsData = SettlementsWorldData.getSettlementsData(level);
             if (settlementsData != null) {
@@ -643,17 +682,23 @@ public class WaystoneNetworkWorldData extends WorldData {
     }
 
     public PortalRecord findPairedPartner(Level level, PortalRecord self) {
+        if (self == null || self.portalName == null || self.portalName.isEmpty()) {
+            return null;
+        }
         if (getLinkStatus(level, self) != PortalLinkStatus.LINKED) {
             return null;
         }
-        String norm = self.portalName.toLowerCase();
-        for (PortalRecord rec : portals.values()) {
-            if (!rec.key.equals(self.key)
-                    && rec.portalName != null
-                    && rec.portalName.toLowerCase().equals(norm)
-                    && isSamePairingScope(self, rec)) {
-                return rec;
-            }
+        List<PortalRecord> matches = getSortedMatchingPortals(self);
+        if (matches.size() < 2) {
+            return null;
+        }
+        PortalRecord first = matches.get(0);
+        PortalRecord second = matches.get(1);
+        if (self.key.equals(first.key)) {
+            return second;
+        }
+        if (self.key.equals(second.key)) {
+            return first;
         }
         return null;
     }
@@ -726,6 +771,8 @@ public class WaystoneNetworkWorldData extends WorldData {
                         client.sendChatMessage(new LocalMessage("waystonerework", "incursionblocked"));
                         return new TeleportResult(false, null);
                     }
+                    // CRITICAL: Force-load the destination region before inspecting the portal object!
+                    targetLevel.regionManager.ensureTileIsLoaded(targetTileX, targetTileY);
                     GameObject obj = targetLevel.getObject(targetTileX, targetTileY);
                     if (!(obj instanceof ValheimPortalObject) && !(obj instanceof GlobalstoneObject)) {
                         WaystoneNetworkWorldData data = WaystoneNetworkWorldData.getData(targetLevel);

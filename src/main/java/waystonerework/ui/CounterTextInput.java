@@ -11,19 +11,26 @@ import java.awt.Color;
 import java.awt.Rectangle;
 
 /**
- * FormTextInput with a strict character limit (blocks typing/pasting past maxChars)
- * and a live "X/maxChars" counter rendered inside the right edge of the black input box,
- * with a shortened text bounding box so typed characters never overlap the counter.
+ * FormTextInput with a strict character limit (blocks typing/pasting past maxChars),
+ * optional alphanumeric-only filter ([a-zA-Z0-9]), and a live "X/maxChars" counter
+ * rendered inside the right edge of the black input box with zero text overlap.
  */
 public class CounterTextInput extends FormTextInput {
 
-    private static final int COUNTER_RESERVE_PX = 42;
+    private static final int COUNTER_RESERVE_PX = 46;
     private final int maxChars;
 
     public CounterTextInput(int x, int y, FormInputSize size, int width, int maxChars) {
+        this(x, y, size, width, maxChars, false);
+    }
+
+    public CounterTextInput(int x, int y, FormInputSize size, int width, int maxChars, boolean alphanumericOnly) {
         super(x, y, size, width, Math.max(40, width - COUNTER_RESERVE_PX), maxChars);
         this.maxChars = maxChars;
         this.setMaxLength(maxChars);
+        if (alphanumericOnly) {
+            this.setRegexMatchFull("[a-zA-Z0-9]*");
+        }
     }
 
     @Override

@@ -37,7 +37,7 @@ portalnotlinked=Este portal no está conectado a ningún destino.
 portalstatusunnamed=Sin nombre asignado (desconectado).
 portalstatusunpaired=Esperando otro portal con el mismo nombre...
 portalstatuslinked=¡Conectado (1 a 1) y listo!
-portalstatusduplicate=Desconectado: hay 3 o más portales con este nombre.
+portalstatusduplicate=Desconectado: ya hay otros 2 portales usando este nombre.
 portalstatussamesettlement=Bloqueado: no se pueden conectar 2 portales en el mismo asentamiento.
 portalstatusincursion=Bloqueado: los portales globales no funcionan en Incursiones.
 portalstatusnoperm=No tienes permiso para usar este portal.
@@ -47,6 +47,11 @@ cmdportalmodecurrent=Modo de acceso actual: <mode> (opciones: global, team, pers
 cmdportalmodeset=Modo de acceso de portales cambiado a: <mode>.
 cmdportalpersonalon=Tus portales ahora son PÚBLICOS para otros jugadores (modo del servidor: <mode>).
 cmdportalpersonaloff=Tus portales ahora son PRIVADOS solo para ti (modo del servidor: <mode>).
+notebooksaved=¡Libro de notas guardado!
+notebookmissing=No se pudo guardar: el Libro de notas ya no está en tu inventario.
+
+[itemtooltip]
+notebookusetip=Click izquierdo para escribir y leer notas.
 
 [misc]
 alreadyhashomestone=Este asentamiento ya tiene una Piedra de hogar.

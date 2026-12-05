@@ -37,7 +37,7 @@ portalnotlinked=此传送门尚未连接到任何目的地。
 portalstatusunnamed=未命名（未连接）。
 portalstatusunpaired=正在等待同名的配对传送门...
 portalstatuslinked=已连接（1对1），可以使用！
-portalstatusduplicate=已断开：有 3 个或更多传送门使用此名称！
+portalstatusduplicate=已断开：已有另外 2 个传送门使用此名称！
 portalstatussamesettlement=已阻止：无法在同一定居点内连接两个传送门。
 portalstatusincursion=已阻止：全局传送门无法在入侵中使用。
 portalstatusnoperm=你没有权限使用此传送门。
@@ -47,6 +47,11 @@ cmdportalmodecurrent=当前传送门模式：<mode>（选项：global, team, per
 cmdportalmodeset=全局传送门访问模式已设置为：<mode>。
 cmdportalpersonalon=你的传送门现已对其他玩家公开（服务器模式：<mode>）。
 cmdportalpersonaloff=你的传送门现已设为仅自己可用（服务器模式：<mode>）。
+notebooksaved=笔记本已保存！
+notebookmissing=无法保存：笔记本已不在你的背包中。
+
+[itemtooltip]
+notebookusetip=左键点击以编写和阅读笔记。
 
 [misc]
 alreadyhashomestone=该定居点已经有一座家园石了。

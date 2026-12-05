@@ -122,6 +122,7 @@ public class WaystoneMenuContainer extends Container {
                         return new TeleportResult(false, null);
                     }
                     Point hsTile = settlement.getHomestoneTile();
+                    targetLevel.regionManager.ensureTileIsLoaded(hsTile.x, hsTile.y);
                     if (!(targetLevel.getObject(hsTile.x, hsTile.y) instanceof HomestoneObject)) {
                         serverClient.sendChatMessage(new LocalMessage("ui", "waystoneinvalidhome"));
                         return new TeleportResult(false, null);
@@ -170,6 +171,7 @@ public class WaystoneMenuContainer extends Container {
                     if (targetLevel == null) {
                         return new TeleportResult(false, null);
                     }
+                    targetLevel.regionManager.ensureTileIsLoaded(destTileX, destTileY);
                     if (!(targetLevel.getObject(destTileX, destTileY) instanceof WaystoneObject)) {
                         serverClient.sendChatMessage(new LocalMessage("ui", "waystoneinvalid"));
                         return new TeleportResult(false, null);

@@ -28,7 +28,7 @@ import java.awt.Rectangle;
  */
 public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomestoneContainer> {
 
-    private static final int FORM_WIDTH = 468;
+    private static final int FORM_WIDTH = 500;
     private static final int FORM_HEIGHT = 486;
 
     private final FormLabel waystonesHeader;
@@ -101,7 +101,7 @@ public class ReworkedHomestoneContainerForm extends ContainerForm<ReworkedHomest
             if (this.renamingIndex == index) {
                 int inputW = boxInnerW - 76;
                 CounterTextInput nameInput = this.waystonesBox.addComponent(
-                        new CounterTextInput(4, y, FormInputSize.SIZE_24, inputW, 20)
+                        new CounterTextInput(4, y + 2, FormInputSize.SIZE_20, inputW, 20)
                 );
                 nameInput.setText(wsName.length() > 20 ? wsName.substring(0, 20) : wsName);
                 nameInput.setTyping(true);

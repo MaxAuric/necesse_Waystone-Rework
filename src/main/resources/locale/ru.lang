@@ -37,7 +37,7 @@ portalnotlinked=Этот портал ни с чем не связан.
 portalstatusunnamed=Название не задано (отключён).
 portalstatusunpaired=Ожидание парного портала...
 portalstatuslinked=Подключено (1 к 1). Готово!
-portalstatusduplicate=Отключено: 3 или более порталов с этим названием!
+portalstatusduplicate=Отключено: это название уже занято 2 другими порталами!
 portalstatussamesettlement=Заблокировано: нельзя связать 2 портала в одном поселении.
 portalstatusincursion=Заблокировано: глобальные порталы не работают во вторжениях.
 portalstatusnoperm=У вас нет прав для использования этого портала.
@@ -47,6 +47,11 @@ cmdportalmodecurrent=Текущий режим доступа: <mode> (вари�
 cmdportalmodeset=Режим доступа порталов установлен на: <mode>.
 cmdportalpersonalon=Ваши порталы теперь ОТКРЫТЫ для других игроков (режим сервера: <mode>).
 cmdportalpersonaloff=Ваши порталы теперь ПРИВАТНЫ только для вас (режим сервера: <mode>).
+notebooksaved=Записная книжка сохранена!
+notebookmissing=Не удалось сохранить: записной книжки больше нет в инвентаре.
+
+[itemtooltip]
+notebookusetip=ЛКМ — открыть и редактировать заметки.
 
 [misc]
 alreadyhashomestone=В этом поселении уже есть Камень дома.

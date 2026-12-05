@@ -22,10 +22,10 @@ import java.awt.Color;
  */
 public class PortalMenuContainerForm extends ContainerForm<PortalMenuContainer> {
 
-    private static final int FORM_WIDTH = 440;
+    private static final int FORM_WIDTH = 480;
 
     public PortalMenuContainerForm(Client client, PortalMenuContainer container) {
-        super(client, FORM_WIDTH, container.isGlobalstone ? 186 : 140, container);
+        super(client, FORM_WIDTH, container.isGlobalstone ? 182 : 136, container);
 
         String title = Localization.translate("object", container.isGlobalstone ? "globalstone" : "valheimportal");
         this.addComponent(new FormLabel(title, new FontOptions(18), FormLabel.ALIGN_MID, FORM_WIDTH / 2, 10, FORM_WIDTH - 24));
@@ -40,15 +40,16 @@ public class PortalMenuContainerForm extends ContainerForm<PortalMenuContainer> 
                 FORM_WIDTH - 32
         ));
 
-        // Name input with hard 20-char limit & live 0/20 counter (generous width + SIZE_24 so text never overlaps counter)
+        // Name input: strictly alphanumeric [A-Za-z0-9], case-sensitive, SIZE_20 + wide box so even 20 'm's never overlap 20/20
         int saveBtnW = 86;
         int inputW = FORM_WIDTH - 32 - saveBtnW - 8;
         CounterTextInput nameInput = this.addComponent(new CounterTextInput(
                 16,
                 58,
-                FormInputSize.SIZE_24,
+                FormInputSize.SIZE_20,
                 inputW,
-                WaystoneNetworkWorldData.MAX_PORTAL_NAME_LENGTH
+                WaystoneNetworkWorldData.MAX_PORTAL_NAME_LENGTH,
+                true
         ));
         nameInput.setText(container.currentName != null ? container.currentName : "");
         nameInput.setTyping(true);
@@ -59,7 +60,7 @@ public class PortalMenuContainerForm extends ContainerForm<PortalMenuContainer> 
                 16 + inputW + 8,
                 58,
                 saveBtnW,
-                FormInputSize.SIZE_24,
+                FormInputSize.SIZE_20,
                 ButtonColor.BASE
         ));
         saveBtn.onClicked(e -> container.renamePortal.runAndSend(nameInput.getText()));
