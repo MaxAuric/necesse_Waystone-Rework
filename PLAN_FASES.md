@@ -65,7 +65,7 @@ Checklist vivo de desarrollo por fases. Al completar cada fase se compila, se pr
 ---
 
 ## Fase 6 — Pruebas Multijugador (LAN), Validación de 4 idiomas y Empaquetado `v1.0`
-- [ ] Probar en LAN (`Auth 1` + `Auth 2`): Homestones filtradas por equipo y público/privado, `/portalmode` (`global`, `team`, `personal`), `/portalstyle` (`valheim`, `necesse`), `/portal` y libros compartidos.
+- [x] Probar en LAN (`Auth 1` + `Auth 2`): Homestones filtradas por equipo y público/privado, `/portalmode` (`global`, `team`, `personal` por defecto), `/portal` y libros compartidos.
 - [x] Validar todos los textos en **Español, Inglés, Ruso y Chino Simplificado** (49/49 claves exactas en los 4 archivos).
-- [x] Optimizar `preview.png` (`512x512`, `< 1 MB`), actualizar versión a `1.0` y pulir `README.md`.
-- [ ] Compilar `WaystoneRework-1.4.0-1.0.jar`, crear tag `v1.0` en GitHub y preparar descripción BBCode para **Steam Workshop**.
+- [x] Optimizar `preview.png` (`512x512`, `< 1 MB`), actualizar versión a `1.0`, añadir 2 frames de giro circular del vórtice al Portal Valheim (6 frames totales) y separar redes (Portal ↔ Portal / Globalstone ↔ Globalstone).
+- [x] Compilar `WaystoneRework-1.4.0-1.0.jar`, crear tag `v1.0` en GitHub y preparar descripción BBCode para **Steam Workshop**.

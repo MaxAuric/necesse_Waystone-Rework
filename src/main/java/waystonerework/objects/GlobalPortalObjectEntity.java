@@ -177,11 +177,22 @@ public class GlobalPortalObjectEntity extends ObjectEntity {
         boolean shouldBeLit = this.isPaired && hasNearbyPlayer();
         long now = System.currentTimeMillis();
         if (now - this.lastFrameStepTime >= FRAME_STEP_MS) {
-            if (shouldBeLit && this.animFrame < 3) {
-                this.animFrame++;
-                this.lastFrameStepTime = now;
-            } else if (!shouldBeLit && this.animFrame > 0) {
-                this.animFrame--;
+            if (shouldBeLit) {
+                if (this.animFrame < 3) {
+                    this.animFrame++;
+                    this.lastFrameStepTime = now;
+                } else if (!this.isGlobalstone) {
+                    // Valheim Portal: continuous circular vortex spin loop across frames 3 -> 4 -> 5 -> 3
+                    this.animFrame = (this.animFrame >= 5) ? 3 : (this.animFrame + 1);
+                    this.lastFrameStepTime = now;
+                }
+            } else if (this.animFrame > 0) {
+                // Smooth close ramp-down
+                if (this.animFrame > 3) {
+                    this.animFrame = 3;
+                } else {
+                    this.animFrame--;
+                }
                 this.lastFrameStepTime = now;
             }
         }

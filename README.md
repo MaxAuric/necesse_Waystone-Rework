@@ -19,11 +19,12 @@
   - **Arriba:** Waystones locales (viaje, orden, renombrado con contador `0/20`).
   - **Abajo:** Lista de Homestones de otros asentamientos del mundo (respeta asentamientos **Públicos** y **Privados** por dueño / `PlayerTeam`).
 
-### 3. Red Global de Portales (Valheim Portal o Necesse Globalstone)
+### 3. Red Global de Portales (Portal Rúnico Valheim y Globalstone Necesse)
+- **Dos redes independientes a libre elección desde el inicio:** los jugadores pueden craftear y elegir libremente entre **Portal Rúnico** (solo conecta con Portales Rúnicos) o **Globalstone** (solo conecta con Globalstones).
 - **Emparejamiento 1 a 1 exacto** (sensible a mayúsculas/minúsculas, alfanumérico `[A-Za-z0-9]`, máx. 20 caracteres; dos portales sin nombre también se conectan como en Valheim; un 3.º queda desconectado hasta renombrar o romper uno de los 2 primeros).
-- **Reactividad visual de 4 frames por proximidad (≤ 4 bloques)** cuando el portal está conectado.
+- **Reactividad visual por proximidad (≤ 4 bloques)** cuando el portal está conectado (con animación circular continua de vórtice en 6 frames para el Portal Rúnico y 4 frames de runas encendidas para la Globalstone).
 - **Bloqueado en Incursiones** y **sin conectar 2 portales dentro del mismo asentamiento**.
-- **Dos estilos elegibles por el admin (`/portalstyle`):**
+- **Variantes disponibles:**
   - **Portal Rúnico (Valheim):** `4x1` (laterales sólidos, 2 bloques centrales transitables), `100 Piedras + 7 Amatistas` — caminas a través para teletransportarte (con cooldown anti-rebote).
   - **Globalstone (Necesse):** pilar `2x1` alto, `100 Piedras + 10 Cobre + 10 Hierro + 10 Oro + 10 Demoníaco + 30 Cuarzo` — interfaz con botón **Teletransportar**.
 
@@ -37,8 +38,7 @@
 ---
 
 ## Comandos
-- `/portalstyle <valheim|necesse>` *(Admin)* — Alterna la variante crafteable entre Portal Valheim y Globalstone sin romper portales existentes.
-- `/portalmode <global|team|personal>` *(Admin)* — Define la política de acceso en servidor.
+- `/portalmode <global|team|personal>` *(Admin)* — Define la política de acceso en servidor (por defecto: **`personal`**).
 - `/portal` *(Usuario)* — En modo `personal`, activa o desactiva si otros jugadores pueden usar tus portales.
 
 ---

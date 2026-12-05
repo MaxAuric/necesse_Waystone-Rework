@@ -46,9 +46,6 @@ public class WaystoneNetworkWorldData extends WorldData {
     public static final int MAX_PORTAL_NAME_LENGTH = 20;
     public static final long PORTAL_COOLDOWN_MS = 2800L;
 
-    public static final String STYLE_VALHEIM = "valheim";
-    public static final String STYLE_NECESSE = "necesse";
-
     public static final String MODE_GLOBAL = "global";
     public static final String MODE_TEAM = "team";
     public static final String MODE_PERSONAL = "personal";
@@ -58,8 +55,7 @@ public class WaystoneNetworkWorldData extends WorldData {
     private final Set<Long> personalPublicAuths = new HashSet<>();
     private final Map<Long, Long> portalTeleportCooldowns = new HashMap<>();
 
-    private String portalStyle = STYLE_VALHEIM;
-    private String portalMode = MODE_GLOBAL;
+    private String portalMode = MODE_PERSONAL;
     private long nextNamedSequence = 0L;
 
     public static class HomestoneRecord {
@@ -173,7 +169,6 @@ public class WaystoneNetworkWorldData extends WorldData {
     public void addSaveData(SaveData save) {
         super.addSaveData(save);
 
-        save.addSafeString("portalStyle", portalStyle);
         save.addSafeString("portalMode", portalMode);
         save.addLong("nextNamedSequence", nextNamedSequence);
 
@@ -216,16 +211,13 @@ public class WaystoneNetworkWorldData extends WorldData {
     public void applyLoadData(LoadData save) {
         super.applyLoadData(save);
 
-        String loadedStyle = save.getSafeString("portalStyle", STYLE_VALHEIM, false);
-        this.portalStyle = STYLE_NECESSE.equalsIgnoreCase(loadedStyle) ? STYLE_NECESSE : STYLE_VALHEIM;
-
-        String loadedMode = save.getSafeString("portalMode", MODE_GLOBAL, false);
-        if (MODE_TEAM.equalsIgnoreCase(loadedMode)) {
-            this.portalMode = MODE_TEAM;
-        } else if (MODE_PERSONAL.equalsIgnoreCase(loadedMode)) {
-            this.portalMode = MODE_PERSONAL;
-        } else {
+        String loadedMode = save.getSafeString("portalMode", MODE_PERSONAL, false);
+        if (MODE_GLOBAL.equalsIgnoreCase(loadedMode)) {
             this.portalMode = MODE_GLOBAL;
+        } else if (MODE_TEAM.equalsIgnoreCase(loadedMode)) {
+            this.portalMode = MODE_TEAM;
+        } else {
+            this.portalMode = MODE_PERSONAL;
         }
 
         this.nextNamedSequence = save.getLong("nextNamedSequence", 0L, false);
@@ -303,16 +295,8 @@ public class WaystoneNetworkWorldData extends WorldData {
     }
 
     // =========================================================================
-    // WORLD SETTINGS (/portalstyle, /portalmode, /portal)
+    // WORLD SETTINGS (/portalmode, /portal)
     // =========================================================================
-
-    public String getPortalStyle() {
-        return portalStyle;
-    }
-
-    public void setPortalStyle(String style) {
-        this.portalStyle = STYLE_NECESSE.equalsIgnoreCase(style) ? STYLE_NECESSE : STYLE_VALHEIM;
-    }
 
     public String getPortalMode() {
         return portalMode;
@@ -633,10 +617,13 @@ public class WaystoneNetworkWorldData extends WorldData {
             return matches;
         }
         String selfName = self.portalName != null ? self.portalName : "";
-        // Strict case-sensitive match ("b" != "B"); unnamed ("") portals also pair 1-to-1 like Valheim
+        // Strict case-sensitive match ("b" != "B"); separate networks (Valheim <-> Valheim, Globalstone <-> Globalstone);
+        // unnamed ("") portals also pair 1-to-1 within their own type like Valheim
         for (PortalRecord rec : portals.values()) {
             String recName = rec.portalName != null ? rec.portalName : "";
-            if (recName.equals(selfName) && isSamePairingScope(self, rec)) {
+            if (rec.isGlobalstone == self.isGlobalstone
+                    && recName.equals(selfName)
+                    && isSamePairingScope(self, rec)) {
                 matches.add(rec);
             }
         }
